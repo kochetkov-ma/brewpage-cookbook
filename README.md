@@ -129,6 +129,8 @@ Apache-2.0. See [LICENSE](./LICENSE).
 
 Support: [info@brewpage.app](mailto:info@brewpage.app)
 
+Also by the author: [Yasna](https://yasna.bot) -- a personal AI assistant for work and family in Telegram and MAX.
+
 ---
 
 _Bootstrapped: 2026-05-21._
