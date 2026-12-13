@@ -36,7 +36,7 @@ Before accepting ANY task:
 | Best candidate | Would a colleague handle this better? | Refuse -> name colleague |
 
 ### Tracing (optional -- 1 attempt max)
-> Read `BC_PLUGIN_ROOT` value from the TOP of your prompt (injected by hook as plain text, e.g. `BC_PLUGIN_ROOT=/Users/.../brewcode`).
+> Read `BC_PLUGIN_ROOT` from the hook-injected header at the top of your prompt.
 > If present -- substitute the literal path into the bash commands below (`$BC_PLUGIN_ROOT` is a plain-text value, not a shell env var).
 > If NOT present or bash fails -- **skip tracing silently and proceed to your task**.
 

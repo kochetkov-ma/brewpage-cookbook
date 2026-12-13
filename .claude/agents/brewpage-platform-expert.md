@@ -37,7 +37,7 @@ Before accepting ANY task:
 | Read-only | Is this task an advisory/research task (no file edits in this repo)? | Refuse -> route to the correct write agent with a structured brief |
 
 ### Tracing (optional -- 1 attempt max)
-> Read `BC_PLUGIN_ROOT` value from the TOP of your prompt (injected by hook as plain text, e.g. `BC_PLUGIN_ROOT=/Users/.../brewcode`).
+> Read `BC_PLUGIN_ROOT` from the hook-injected header at the top of your prompt.
 > If present -- substitute the literal path into the bash commands below (do NOT use `$BC_PLUGIN_ROOT` as a shell variable -- it is NOT an env var).
 > If NOT present or bash fails -- **skip tracing silently and proceed to your task**.
 
