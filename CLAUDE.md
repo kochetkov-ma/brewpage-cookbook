@@ -13,7 +13,7 @@ LLM-facing brief + index for **brewpage-cookbook**. Read this first; lazy-load d
 | Doc | Load when | Path |
 |-----|-----------|------|
 | Platform reference (limits, endpoints, namespaces, publishing, owner-token/TTL, embeds/CSP) | any question about what/how BP hosts or how to publish | `docs/brewpage-platform.md` |
-| Ecosystem map (full local-path + GitHub-URL repo map, contract source of truth) | locating sibling repos, action/CLI/MCP routing, cross-link sourcing | `docs/ecosystem.md` |
+| Ecosystem map (repository links and contract source of truth) | locating sibling repos, action/CLI/MCP routing, cross-link sourcing | `docs/ecosystem.md` |
 | Cookbook architecture (stack, repo layout, recipe lifecycle, publish pipeline, release flow) | scaffold/build/stack, pipeline, release decisions | `docs/cookbook-architecture.md` |
 | Recipe authoring (voice, structure template, citation, handoff brief, Definition of Done) | writing/editing any recipe content | `docs/recipe-authoring.md` |
 | RAG Guide design system (Atlas tokens, component catalog, lib decomposition, as-built module map, do-not rules) | building/editing the RAG Guide site or its theme/components | `recipes/rag-guide/AtlasMD.md` |
@@ -71,14 +71,9 @@ Each recipe = a **self-contained folder of static files** published directly to 
 
 ## 6. Publishing pipeline + release flow
 
-**Pipeline:** pushing an unprefixed `vX.Y.Z` tag runs `.github/workflows/publish-recipe.yml` -> publishes the recipe's **static folder directly** to BP **as a multi-file site update** (no build, no `dist/`; `.brewpageignore`-filtered, zipped) and creates a GitHub Release. Manual `workflow_dispatch` republishes an existing tag without a Release. A push to `main` triggers **nothing**. Site limits the folder must fit: 20 MB total / 200 files / 5 MB per file.
+**Pipeline:** pushing an unprefixed `vX.Y.Z` tag runs `.github/workflows/publish-recipe.yml` -> publishes the recipe's **static folder directly** to BP **as a multi-file site update** (no build, no `dist/`; `.brewpageignore`-filtered, zipped) and creates a GitHub Release. Manual `workflow_dispatch` republishes an existing tag without a Release. A push to `main` updates mirrors only; it does not publish a recipe. Site limits the folder must fit: 20 MB total / 200 files / 5 MB per file.
 
-**Publish mechanism (preference order, fall back as needed):**
-1. `brewpage-action` -- in use (dogfood; this repo is its first production consumer); `kochetkov-ma/brewpage-action` pinned to an exact `vX.Y.Z` in the workflow, never `@v1`.
-2. `brewpage` CLI -- `npx brewpage publish-site ./recipes/<slug>`; fallback only once it is released.
-3. Direct REST against `https://brewpage.app` -- last resort.
-
-> **Reality (as of 2026-10-12):** `brewpage-action` is released and is the working publish path. The `brewpage` CLI is still planned -- not on npm (`registry.npmjs.org/brewpage` answers 404). Re-check `docs/ecosystem.md` for release status before relying on the CLI.
+Use the workflow's exact `brewpage-action` pin, not a floating tag. If an alternative is needed, verify the [CLI](https://github.com/kochetkov-ma/brewpage-cli) supports the required site update before using it. Direct REST is the last resort.
 
 **User-Agent:** every request to brewpage.app sends User-Agent `<client>/<version>` (workflow fetch: `brewpage-cookbook/<package.json version> (+https://brewpage.app)`; the action sends its own).
 
@@ -88,14 +83,7 @@ Each recipe = a **self-contained folder of static files** published directly to 
 
 ## 7. Ecosystem & links
 
-The cookbook is **one module** in the BP ecosystem with **two external surfaces**: the **live platform** (`https://brewpage.app`) and the **coordination repo** `brewpage-openapi` (REST contract source of truth at `openapi/openapi.yaml`). Never wire cross-repo agent calls, never assume a sibling local clone exists. **Full repo map** (every module's local path + GitHub URL, build order, inference flags): `docs/ecosystem.md`.
-
-| Surface | Local path | GitHub URL |
-|---------|-----------|------------|
-| This repo (`brewpage-cookbook`) | `~/IdeaProjects/brewpage-cookbook` | https://github.com/kochetkov-ma/brewpage-cookbook |
-| Coordination / contract (`brewpage-openapi`) | `~/IdeaProjects/brewpage-openapi` | https://github.com/kochetkov-ma/brewpage-openapi |
-| Live platform | -- | https://brewpage.app |
-| This module's reference stub | `~/IdeaProjects/brewpage-openapi/modules/cookbook/` | https://github.com/kochetkov-ma/brewpage-openapi/tree/main/modules/cookbook |
+The cookbook is **one module** in the BP ecosystem with **two external surfaces**: the **live platform** (`https://brewpage.app`) and the **coordination repo** `brewpage-openapi` (REST contract source of truth at `openapi/openapi.yaml`). Never wire cross-repo agent calls, never assume a sibling local clone exists. See `docs/ecosystem.md` for the repo map and the [cookbook module](https://github.com/kochetkov-ma/brewpage-openapi/tree/main/modules/cookbook) for coordination.
 
 ## 8. Rules pointer
 
