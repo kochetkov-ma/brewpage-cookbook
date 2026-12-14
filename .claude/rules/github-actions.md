@@ -10,16 +10,7 @@ paths: ["**/*"]
 
 ## Pin every `uses:` to exact `vX.Y.Z`
 
-!=`@latest`, !=bare floating major `@v4`, !=`@main`, !=caret/tilde. Third-party => exact tag or full-length commit SHA. Verify first: `gh api repos/<owner>/<repo>/releases/latest --jq .tag_name`.
-
-| Action | Verified pin |
-|--------|--------------|
-| `actions/checkout` | `@v6.0.3` |
-| `actions/setup-node` | `@v6.4.0` |
-| `softprops/action-gh-release` | `@v3.0.0` |
-| `actions/upload-artifact` | `@v7.0.1` |
-
-> Exception that proves the rule: CONSUMERS of BA reference it as `@v1` (published major-tag contract) -- separate from how a repo pins its OWN deps. Precedent: Scalar `@latest` CDN pin broke a sibling repo.
+Resolve the current stable tag with `gh api repos/<owner>/<repo>/releases/latest --jq .tag_name`. The workflows in `.github/workflows/` are the source of truth. Use full version tags even for BA; no floating refs or commit hashes.
 
 ## Core rules
 
