@@ -8,7 +8,7 @@
 #         link) -> verify expiry + link unchanged -> build the release body
 #         from recipes/index.json -> create the Release.
 #
-# Bundling decision (REQUIRED note): brewpage-action@v1.2.4 walks the given
+# Bundling decision (REQUIRED note): brewpage-action walks the given
 # `path` directory recursively and uploads EVERY file it finds -- it does NOT
 # honor `.brewpageignore` and has no `files`/`paths`/`archive`/exclude input
 # (verified against the action's action.yml + src/api.ts walkFiles()). The repo
@@ -49,16 +49,16 @@ concurrency:
 jobs:
   publish:
     name: Publish RAG Guide + create release
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v6.0.3 # exact: actions/checkout latest release (verified via gh api)
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0 # full history so stamp-version git describe sees the tag
           ref: ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref }}
 
       - name: Setup Node
-        uses: actions/setup-node@v6.4.0 # exact: actions/setup-node latest release (verified via gh api)
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: '24.21.0'
 
@@ -126,7 +126,7 @@ jobs:
         # brewpage-action does not filter, so we materialise the exact publish set
         # here. The exclude list mirrors recipes/rag-guide/.brewpageignore 1:1 plus
         # that file itself (not read here: edit both). rsync is preinstalled on
-        # ubuntu-latest. After staging we assert the gates (< 100 files: own gate,
+        # ubuntu-24.04. After staging we assert the gates (< 100 files: own gate,
         # stricter than the BrewPage cap of 200; < 20 MB; < 5 MB per file) so future
         # content sprawl fails loudly instead of silently shipping cruft or busting limits.
         run: |
@@ -229,11 +229,10 @@ jobs:
 
       - name: Publish to brewpage.app (site update)
         id: brewpage
-        # Pinned EXACT to v1.2.4 (annotated tag -> commit 9969228). NOT @v1.
         # The action calls core.setSecret(owner-token) before any emission, so its
         # owner-token output is masked. We never read/echo that output. The input
         # owner-token is a GitHub secret and is auto-masked by the runner.
-        uses: kochetkov-ma/brewpage-action@v1.2.4
+        uses: kochetkov-ma/brewpage-action@v1.2.5
         with:
           path: ${{ steps.bundle.outputs.zip }}
           kind: site
@@ -327,7 +326,7 @@ jobs:
         # Only fire on a real tag push; a manual workflow_dispatch publishes the
         # site (above) but does not cut a Release (no tag to attach it to).
         if: github.event_name == 'push' && github.ref_type == 'tag'
-        uses: softprops/action-gh-release@v3.0.0 # exact: softprops/action-gh-release latest release (verified via gh api)
+        uses: softprops/action-gh-release@v3.0.6
         with:
           tag_name: ${{ github.ref_name }}
           name: ${{ github.ref_name }}
