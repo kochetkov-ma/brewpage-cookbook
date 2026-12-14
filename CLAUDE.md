@@ -71,6 +71,8 @@ Each recipe = a **self-contained folder of static files** published directly to 
 
 ## 6. Publishing pipeline + release flow
 
+For setup maintenance, run the [local URL and version stamping tests](AGENTS.md) from the repository root. Recipe edits also need checks with and without JavaScript. These checks need no release tag, live publication or owner credentials.
+
 **Pipeline:** pushing an unprefixed `vX.Y.Z` tag runs `.github/workflows/publish-recipe.yml` -> publishes the recipe's **static folder directly** to BP **as a multi-file site update** (no build, no `dist/`; `.brewpageignore`-filtered, zipped) and creates a GitHub Release. Manual `workflow_dispatch` republishes an existing tag without a Release. A push to `main` updates mirrors only; it does not publish a recipe. Site limits the folder must fit: 20 MB total / 200 files / 5 MB per file.
 
 Use the workflow's exact `brewpage-action` pin, not a floating tag. If an alternative is needed, verify the [CLI](https://github.com/kochetkov-ma/brewpage-cli) supports the required site update before using it. Direct REST is the last resort.
