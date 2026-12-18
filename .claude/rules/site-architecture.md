@@ -93,7 +93,7 @@ recipes/<slug>/
       pages/*.js                    # page glue (wires lib onto hosts)
 ```
 
-Each `recipes/<slug>/` folder publishes verbatim to BrewPage as a multi-file site -- must fit 20 MB / 200 files / 5 MB per file.
+Each `recipes/<slug>/` supplies the static files for a BrewPage multi-file site. The publish workflow uploads a `.brewpageignore`-filtered ZIP without a build or `dist/` directory. Platform caps are 20 MB total, 200 files and 5 MB per file. See [the publish pipeline](../../docs/cookbook-architecture.md) for staging checks.
 
 ## 11. HOW-TO playbook
 
