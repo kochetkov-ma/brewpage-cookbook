@@ -20,7 +20,7 @@ This repository is **one module** in the BrewPage ecosystem. It knows about only
 
 ## 2. Stack
 
-The stack is deliberately the **simplest possible**: plain static HTML, a little vanilla JavaScript, and a few small hand-written CSS files. There is **no framework, no bundler, and no build step** -- recipes ship exactly as authored. About **90% of a recipe is plain HTML**; vanilla JS is added only where real interactivity is needed.
+About **90% of a recipe is plain HTML**. Add vanilla JavaScript only for interactivity. There is **no framework, bundler or build step**. Publication still requires version stamping, URL stamping for updates and filtered staging (section 5).
 
 | Layer | Choice | Role |
 |---|---|---|
@@ -34,9 +34,9 @@ No MDX, no TypeScript-strict requirement. The root `package.json` is metadata on
 
 ### Version pinning discipline
 
-The repo has no dependency tree of its own, but any **third-party JS or CSS loaded from a CDN must be pinned to an exact semver** (`X.Y.Z`) in the `<script src>` / `<link href>` URL. The same rule covers any Docker base image and any GitHub Action used by the publish workflow.
+The repo has no dependency tree of its own. Pin third-party CDN JS/CSS (`<script src>` / `<link href>`) and Docker base images (`FROM`) to exact `X.Y.Z` versions. In every `.github/workflows/` file, pin GitHub Actions `uses:` references to verified full release tags (`vX.Y.Z`), including `brewpage-action`. Commit hashes are forbidden for actions.
 
-**Forbidden anywhere:** `@latest`, `:latest`, `:stable`, `:edge`, `@main`, caret ranges (`^x.y`), tilde ranges (`~x.y`), or any floating / unverified tag. Applies to `<script src>` / `<link href>` CDN URLs, Dockerfile `FROM` lines, and GitHub Actions `uses:` references.
+**Forbidden anywhere:** `@latest`, `:latest`, `:stable`, `:edge`, `@main`, caret ranges (`^x.y`), tilde ranges (`~x.y`), or any floating / unverified tag.
 
 **Why:** a recipe served today must render identically next month. Floating versions silently break a page when upstream ships a major (a real precedent in the wider BrewPage ecosystem: a `@latest` CDN pin broke a docs site on a Scalar release).
 
@@ -94,11 +94,11 @@ PLAN                          AUTHOR                       PUBLISH
 ```
 
 1. **Plan** -- write `.claude/features/specs/<TASK-ID>.md`: goal, audience, scope, interactivity targets, milestones, open questions, Definition of Done.
-2. **Author** -- build the recipe directly as static files in `recipes/<slug>/`: `index.html` (and any further `.html` pages), the shared CSS, vanilla-JS modules for any interactivity, and inline-SVG / image assets. There is no intermediate format and nothing to compile; what you write is what ships.
-3. **Publish** -- the static folder is published to BrewPage as a multi-file site (see section 5).
-4. **Mark SHIPPED** -- when the recipe is live, mark its `.claude/features/specs/<TASK-ID>.md` plan `SHIPPED`, add/refresh its entry in the `README.md` recipe index and the `recipes/` table, and pin the live URL.
+2. **Author** -- write static files in `recipes/<slug>/`: `index.html`, any further `.html` pages, shared CSS, vanilla-JS modules for interactivity, and inline SVG or image assets. No intermediate build format or compilation is required.
+3. **Publish** -- stamp the version and, for updates, the URLs. Stage the filtered files, check the limits and publish the ZIP as a BrewPage multi-file site (section 5).
+4. **Mark SHIPPED** -- once live, mark `.claude/features/specs/<TASK-ID>.md` `SHIPPED`, update the `README.md` recipe index and `recipes/index.json`, and pin the live URL.
 
-**Drift checklist on ship** (files that fall out of sync if you forget): `recipes/<slug>/` (the static folder -- HTML, CSS, JS, assets), the `README.md` recipe index entry, the CI publish step (if the recipe gets its own URL or secret), and the `.claude/features/specs/<TASK-ID>.md` status flipped to `SHIPPED`.
+**Drift checklist on ship:** verify the static folder, both index entries, the CI publish step if the recipe gets its own URL or secret, and the plan's `SHIPPED` status.
 
 ---
 
@@ -106,15 +106,15 @@ PLAN                          AUTHOR                       PUBLISH
 
 **Status:** LIVE. The RAG Guide is live at **https://zxlmo54kzt.brewpage.app/** (recreated as a new site in v0.1.12 after old publications became read-only; first published 2026-06-15 at `/public/FsOfbLP4df`), shipped through the working workflow below. The publish path is now **`brewpage-action`**, no longer direct-REST for updates.
 
-**Trigger:** push of an unprefixed semver tag **`vX.Y.Z`** (+ manual `workflow_dispatch`). NOT every push to `main` -- a tag marks each publish. Workflow: [`.github/workflows/publish-recipe.yml`](../.github/workflows/publish-recipe.yml).
+**Trigger:** [`.github/workflows/publish-recipe.yml`](../.github/workflows/publish-recipe.yml) runs on an unprefixed **`vX.Y.Z`** tag push or manual `workflow_dispatch` with an existing tag in `version`. A push to `main` updates mirrors only.
 
-A recipe is a multi-file static bundle (HTML/CSS/JS/assets), published as a BrewPage **multi-file site**. There is no build and no `dist/` -- the files in `recipes/<slug>/` are exactly what gets hosted (after the publish-scope filter below).
+The workflow stamps and stages the static HTML/CSS/JS/assets from `recipes/<slug>/` and publishes the filtered ZIP as a BrewPage **multi-file site**. No build or `dist/` is required.
 
 ### Publish mechanism (resolved -- action, not REST)
 
-- **`brewpage-action`** -- the working mechanism, pinned **exact** to **[`kochetkov-ma/brewpage-action@v1.2.5`](https://github.com/kochetkov-ma/brewpage-action)** (annotated tag, never `@v1`/`@main`). This repo is the action's first production consumer (deliberate dogfood).
-- **Direct REST** against `https://brewpage.app` -- now used **only** for the one-time bootstrap CREATE (below). All subsequent updates go through the action.
-- The `brewpage` CLI fallback is not needed -- the action works.
+- **[`kochetkov-ma/brewpage-action`](https://github.com/kochetkov-ma/brewpage-action)** handles updates. Use the exact annotated release tag in the [publish workflow](../.github/workflows/publish-recipe.yml), never `@v1`, `@main` or a commit hash. This repo is the action's first production consumer.
+- **Direct REST** against `https://brewpage.app` is currently used only for the one-time bootstrap CREATE below.
+- If updates need a fallback, verify that the [`brewpage` CLI](https://github.com/kochetkov-ma/brewpage-cli) supports the required site update. Direct REST with `curl` and a masked token is the last resort.
 
 ### Bootstrap CREATE (one-time, per recipe)
 
@@ -137,13 +137,13 @@ Pushing a `vX.Y.Z` tag runs the workflow:
 
 ### Delivery cohorts
 
-The existing RAG Guide is OLD: preserve its descriptor, ID, apex canonical/OG URLs and sitemap. Technical compatibility commits do not republish or migrate it; `main` pushes do not trigger publication.
+The live RAG Guide uses `https://zxlmo54kzt.brewpage.app/`. Preserve the descriptor's server `link` and ID. For OLD publications, preserve existing apex canonical/OG URLs and sitemaps. Compatibility commits do not migrate or republish sites. A `main` push updates mirrors only.
 
 NEW sites require `subdomain` delivery, even in `public`; explicit `path` is rejected. Save the exact server `link`, including its root trailing slash. Native child/asset/directory paths work on the publication host, with 404 for missing files and no SPA fallback. Authored HTML/site documents have no wrapper, injected base or platform navigation, but may receive the enabled read-only attribution badge; other content uses the platform viewer. Never derive the host from the resource ID.
 
 Unlisted, protected or otherwise ineligible NEW native responses carry `noindex`; eligible public HTML, sites and files may permit indexing, without a native sitemap/SEO alias. A public gallery listing does not guarantee indexing. Protected NEW links stay clean and unlock through trusted top-level navigation at `unlock.brewpage.app`; passwords/owner tokens never belong in share URLs. Management stays on the apex API. See [platform delivery compatibility](./brewpage-platform.md#old-and-new-delivery-compatibility).
 
-The API accepts ZIP archives or repeated `files` and matching `paths` multipart fields. The cookbook keeps ZIP transport after applying its original publish exclusions; `brewpage-action@v1.2.5` sends one `archive` field for a `.zip` input.
+The API accepts ZIP archives or repeated `files` and matching `paths` multipart fields. After applying the publish exclusions, the cookbook passes a `.zip` to the action pinned in the [publish workflow](../.github/workflows/publish-recipe.yml). The action sends one `archive` field.
 
 ### Link permanence / TTL
 
@@ -162,19 +162,19 @@ The repo folder `recipes/<slug>/` carries more than the live site: manuscript (`
 - **Procedure (what the workflow applies):** stage the filtered set -> assert caps (**count < 100** -- the workflow's own gate, stricter than the platform's 200 --, **total < 20 MB**, **max single < 5 MB**, and **not empty**); fail loudly otherwise -> **zip the staged set** -> hand the `.zip` to the action.
 - **What is excluded** (every depth): `.claude/`, `content/`, `mokups/`, all `*.md`, all `*.py`, `scripts/`, `*.log`, `*.bak`/editor junk, `.gitkeep`, `.brewpageignore`, **`shared/components/`** (authoring-time copy-in partials -- inlined into each page; nothing fetches them at runtime), and design-source `*.svg` whose rasterized counterpart is what the site references (`shared/og/og-rag-guide.svg`; **`favicon.svg` is kept** -- pages reference it).
 - **What is kept** (audited against actual runtime imports/fetches): all `*.html` pages, `shared/css/**`, `shared/js/**`, `shared/data/**`, `shared/og/*.png|ico`, `favicon.*`, `sitemap.xml`. The committed non-secret `.brewpage-site.json` descriptor is not excluded, so it ships too.
-- **RAG Guide as published (`v0.1.11`):** filtered published set = **85 files / ~1.8 MB / largest single ~0.17 MB** -- all three caps satisfied with margin. Each run logs the current figures as `staged files=...`.
+- Check the current staged count and sizes in each run's `staged files=...` output.
 
 ---
 
 ## 6. Release flow
 
-A **tag drives every release publish**: pushing an unprefixed `vX.Y.Z` tag runs the workflow (publish + GitHub Release). PR/merge to `main` alone does **not** publish. Manual dispatch requires an explicit existing `vX.Y.Z` release tag in the `version` input and republishes that tag's source without creating a release. The workflow checks out the requested tag even when dispatched from `main`; it never labels untagged branch content as a release. PUT does not renew TTL.
+Every publish uses a tagged commit. Even when dispatched from `main`, the workflow checks out the requested tag and never labels untagged branch content as a release. PUT does not renew TTL.
 
 | Event | What happens |
 |---|---|
-| **PR merged to `main`** | Lands content. No publish, no tag. |
+| **Push to `main`, including a merged PR** | Lands content and updates mirrors only. No recipe publish or tag. |
 | **`vX.Y.Z` tag pushed** | Runs `publish-recipe.yml`: site UPDATE via `brewpage-action` (stable link, original expiry) + GitHub Release. |
-| **Manual dispatch with `version: vX.Y.Z`** | Republishes the existing tagged snapshot; missing, malformed or mismatched tags fail before publication. |
+| **Manual dispatch with `version: vX.Y.Z`** | Requires an existing release tag. Republishes that snapshot without creating a GitHub Release. Missing, malformed or mismatched tags fail before publication. |
 
 **Tag format:** **unprefixed `vX.Y.Z`** -- `v0.1.0`, `v1.0.0` -- matching the rest of the BrewPage ecosystem. The workflow consumes `github.ref_name` and creates **no** tags/commits itself.
 
