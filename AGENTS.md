@@ -2,9 +2,11 @@
 
 Start with [the shared project guide](CLAUDE.md). Use its topic index to load only the relevant [rules](.claude/rules/) and [documentation](docs/). Recipes are static HTML, CSS and JavaScript with no build step.
 
-Check URL and version stamping locally without publishing:
+For setup maintenance, run the URL and version stamping tests locally from the repository root without publishing.
 ```sh
 node --test .claude/scripts/stamp-url.test.mjs .claude/scripts/stamp-version.test.mjs
 ```
 
-For recipe edits, also check the affected pages with and without JavaScript. Setup maintenance needs no release tag, live publish or owner credentials.
+For recipe edits, also check affected pages with and without JavaScript. When recipe files or `.brewpageignore` change, follow the [staging checks](docs/cookbook-architecture.md) and verify that the filtered set includes all required assets.
+
+Setup maintenance needs no release tag, live publication or owner credentials.

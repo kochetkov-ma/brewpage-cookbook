@@ -6,7 +6,7 @@ LLM-facing brief + index for **brewpage-cookbook**. Read this first; lazy-load d
 
 ## 1. Identity
 
-**BP Cookbook** -- standalone editorial brand under the BP ecosystem (precedent: `anthropic-cookbook`, Stripe Press). Open-source collection of **interactive recipes** (guides, demos, mini-apps, games) for AI artifact workflows. Each recipe = self-contained folder of plain static HTML + a little vanilla JS, published **live on `brewpage.app`** as a multi-file site -- no build step. Own release cadence, independent of the BP REST contract. Target **~40 recipes** over time; first = long-form **RAG Guide** (dogfood for the publish pipeline). Status: **LIVE** -- RAG Guide published at `https://zxlmo54kzt.brewpage.app/`; releases are unprefixed `vX.Y.Z` tags, each with a GitHub Release (latest: `git describe --tags --abbrev=0`). Repo: `kochetkov-ma/brewpage-cookbook`. Bootstrapped 2026-05-21.
+**BP Cookbook** (`kochetkov-ma/brewpage-cookbook`, bootstrapped 2026-05-21) -- standalone BP editorial brand (precedents: `anthropic-cookbook`, Stripe Press). Open-source **interactive recipes** for AI artifact workflows (guides, demos, mini-apps, games). Target **~40 recipes**. Each is a self-contained static HTML + vanilla JS site published on `brewpage.app` without a build. First recipe and publish-pipeline dogfood: long-form **RAG Guide**, live at `https://zxlmo54kzt.brewpage.app/` (EN default, RU toggle). Release cadence independent of the BP REST contract. Each unprefixed `vX.Y.Z` tag gets a GitHub Release (latest: `git describe --tags --abbrev=0`).
 
 ## 2. Doc Index (lazy-load)
 
@@ -52,7 +52,7 @@ Team definition (source of truth for roles, build order, expansion): `.claude/te
 
 ## 5. Stack (simplest plain-HTML; no build step)
 
-Deliberately the simplest stack: **plain static HTML + minimal vanilla JavaScript (ES modules) + a few small hand-written CSS files.** No framework, no bundler, no build step, no MDX, no TypeScript-strict requirement. About **90% of a recipe is plain HTML**; vanilla JS is added only where real interactivity is needed.
+About **90% of a recipe is plain HTML**. Add vanilla JS only for interactivity. No framework, bundler, build step, MDX or TypeScript-strict requirement.
 
 | Layer | Choice |
 |-------|--------|
@@ -61,9 +61,9 @@ Deliberately the simplest stack: **plain static HTML + minimal vanilla JavaScrip
 | Styling | Small hand-written CSS files under `shared/css/`: `base.css`, one theme file of CSS variables, one stylesheet per section |
 | Diagrams | Inline SVG or static images |
 | Client-side search (if any) | Tiny vanilla JS over a small JSON index |
-| Build | None -- files ship exactly as authored |
+| Build | None -- no compilation or `dist/`. See section 6 for stamping and staging. |
 
-Each recipe = a **self-contained folder of static files** published directly to BP as a multi-file site (limits 20 MB total / 200 files / 5 MB per file). No `dist/`, no compile.
+Each `recipes/<slug>/` supplies a self-contained multi-file BP site. Platform limits: 20 MB total / 200 files / 5 MB per file.
 
 **Shared-lib + theme-as-a-file model (proven by `recipes/rag-guide/`):** one shared library per recipe site (`shared/css|components|data|js`); a variant/theme is ONE CSS-variables file (`shared/css/themes/<name>.css`) and swapping it is a one-`<link>` reskin -- `base.css` is never forked. `base.css` holds structure + shared component/utility classes and references vars only for color/space/motion; themes supply the values. Lib JS = single-responsibility ES modules under `shared/js/lib/` each exporting `init(rootEl, config) => { destroy() }`; page glue under `shared/js/pages/` wires them onto documented hosts. Inline-SVG diagrams, transform/opacity-only motion gated by IntersectionObserver + `prefers-reduced-motion`, full no-JS degradation. Prose is md-as-source (`content/<lang>/*.md`), hand-ported to static HTML (strategy A). Authoritative spec: `.claude/rules/site-architecture.md`.
 
@@ -73,15 +73,20 @@ Each recipe = a **self-contained folder of static files** published directly to 
 
 For setup maintenance, run the [local URL and version stamping tests](AGENTS.md) from the repository root. Recipe edits also need checks with and without JavaScript. These checks need no release tag, live publication or owner credentials.
 
-**Pipeline:** pushing an unprefixed `vX.Y.Z` tag runs `.github/workflows/publish-recipe.yml` -> publishes the recipe's **static folder directly** to BP **as a multi-file site update** (no build, no `dist/`; `.brewpageignore`-filtered, zipped) and creates a GitHub Release. Manual `workflow_dispatch` republishes an existing tag without a Release. A push to `main` updates mirrors only; it does not publish a recipe. Site limits the folder must fit: 20 MB total / 200 files / 5 MB per file.
+**Pipeline** (`.github/workflows/publish-recipe.yml`):
+- Push an unprefixed `vX.Y.Z` tag -> publish the multi-file site update and create a GitHub Release.
+- Manual `workflow_dispatch` requires an existing `vX.Y.Z` tag in `version` -> republish that tagged snapshot without a GitHub Release.
+- Push to `main` -> update mirrors only. No recipe publication.
 
-Use the workflow's exact `brewpage-action` pin, not a floating tag. If an alternative is needed, verify the [CLI](https://github.com/kochetkov-ma/brewpage-cli) supports the required site update before using it. Direct REST is the last resort.
+Stamp the version from the tag and, for updates, URLs from the descriptor's server `link`. Stage the `.brewpageignore`-filtered static files without a build or `dist/`. Require 1-99 files, < 20 MB total and < 5 MB per file before zipping the staged set. The workflow's file limit is stricter than BP's 200. See [publishing checks](docs/cookbook-architecture.md#5-publishing-pipeline-working----as-built-2026-06-15).
+
+Use the workflow's exact `brewpage-action` release tag. No floating refs or commit hashes. If an alternative is needed, verify the [CLI](https://github.com/kochetkov-ma/brewpage-cli) supports the required site update. Direct REST with `curl` and a masked token is the last resort.
 
 **User-Agent:** every request to brewpage.app sends User-Agent `<client>/<version>` (workflow fetch: `brewpage-cookbook/<package.json version> (+https://brewpage.app)`; the action sends its own).
 
 **Owner tokens:** each recipe has its own BP owner token, stored as GitHub repo secret `BREWPAGE_OWNER_TOKEN_<RECIPE>`, injected at CI time, masked in logs. **Never commit owner tokens** (never in source, logs, or recipe content); not recoverable.
 
-**Release flow:** a merge to `main` only lands content -- nothing reaches the live URL without a tag; every publish runs from a tagged commit. Tags are **unprefixed `vX.Y.Z`** (`v0.1.0`, `v1.0.0`), matching the BP ecosystem. Do **not** hand-edit `package.json` `version` -- the publish workflow stamps it from the tag inside the CI checkout (`.claude/scripts/stamp-version.mjs`) and commits nothing back, so the committed value can lag the latest tag.
+**Release flow:** every publish uses a tagged commit. BP tags are **unprefixed `vX.Y.Z`** (`v0.1.0`, `v1.0.0`). Do **not** hand-edit `package.json` `version`. CI runs `.claude/scripts/stamp-version.mjs` from the tag in its checkout without committing back, so the committed version can lag the latest tag.
 
 ## 7. Ecosystem & links
 
