@@ -123,7 +123,7 @@ Rules: every contract documents its schema in-file; JSON files carry a `_schema`
 
 ## Dependencies + publish
 
-Vanilla only -- no framework, no bundler, no build. Prefer ZERO CDN deps. Any unavoidable third-party JS/CSS from a CDN pinned to an EXACT `X.Y.Z` (never `@latest`/caret/tilde/`@main`); resolve + pin per `.claude/rules/versions.md`. Publish each `recipes/<slug>/` as a multi-file site from the `.brewpageignore`-filtered ZIP. The staged set must be nonempty, under 100 files, under 20 MB total and under 5 MB per file. BrewPage itself allows up to 200 files.
+Vanilla only -- no framework, no bundler, no build. Prefer ZERO CDN deps. Any unavoidable third-party JS/CSS from a CDN pinned to an EXACT `X.Y.Z` (never `@latest`/caret/tilde/`@main`); resolve + pin per `.claude/rules/versions.md`. Publish each `recipes/<slug>/` as a multi-file site from the `.brewpageignore`-filtered ZIP. The staged set must be nonempty, under 100 files, under 20 MB total and under 5 MB per file. BrewPage itself allows up to 300 files.
 
 ## Folder layout (as built)
 

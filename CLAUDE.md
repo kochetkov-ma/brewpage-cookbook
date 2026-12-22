@@ -63,7 +63,7 @@ About **90% of a recipe is plain HTML**. Add vanilla JS only for interactivity. 
 | Client-side search (if any) | Tiny vanilla JS over a small JSON index |
 | Build | None -- no compilation or `dist/`. See section 6 for stamping and staging. |
 
-Each `recipes/<slug>/` supplies a self-contained multi-file BP site. Platform limits: 20 MB total / 200 files / 5 MB per file.
+Each `recipes/<slug>/` supplies a self-contained multi-file BP site. Platform limits: 20 MB total / 300 files / 5 MB per file (video 20 MB).
 
 **Shared-lib + theme-as-a-file model (proven by `recipes/rag-guide/`):** one shared library per recipe site (`shared/css|components|data|js`); a variant/theme is ONE CSS-variables file (`shared/css/themes/<name>.css`) and swapping it is a one-`<link>` reskin -- `base.css` is never forked. `base.css` holds structure + shared component/utility classes and references vars only for color/space/motion; themes supply the values. Lib JS = single-responsibility ES modules under `shared/js/lib/` each exporting `init(rootEl, config) => { destroy() }`; page glue under `shared/js/pages/` wires them onto documented hosts. Inline-SVG diagrams, transform/opacity-only motion gated by IntersectionObserver + `prefers-reduced-motion`, full no-JS degradation. Prose is md-as-source (`content/<lang>/*.md`), hand-ported to static HTML (strategy A). Authoritative spec: `.claude/rules/site-architecture.md`.
 
@@ -78,7 +78,7 @@ For setup maintenance, run the [local URL and version stamping tests](AGENTS.md)
 - Manual `workflow_dispatch` requires an existing `vX.Y.Z` tag in `version` -> republish that tagged snapshot without a GitHub Release.
 - Push to `main` -> update mirrors only. No recipe publication.
 
-Stamp the version from the tag and, for updates, URLs from the descriptor's server `link`. Stage the `.brewpageignore`-filtered static files without a build or `dist/`. Require 1-99 files, < 20 MB total and < 5 MB per file before zipping the staged set. The workflow's file limit is stricter than BP's 200. See [publishing checks](docs/cookbook-architecture.md#5-publishing-pipeline-working----as-built-2026-06-15).
+Stamp the version from the tag and, for updates, URLs from the descriptor's server `link`. Stage the `.brewpageignore`-filtered static files without a build or `dist/`. Require 1-99 files, < 20 MB total and < 5 MB per file before zipping the staged set. The workflow's file limit is stricter than BP's 300. See [publishing checks](docs/cookbook-architecture.md#5-publishing-pipeline-working----as-built-2026-06-15).
 
 Use the workflow's exact `brewpage-action` release tag. No floating refs or commit hashes. If an alternative is needed, verify the [CLI](https://github.com/kochetkov-ma/brewpage-cli) supports the required site update. Direct REST with `curl` and a masked token is the last resort.
 

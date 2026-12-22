@@ -98,7 +98,7 @@ recipes/<slug>/
       pages/*.js                    # page glue (wires lib onto hosts)
 ```
 
-Each `recipes/<slug>/` supplies a static BrewPage multi-file site. No build or `dist/`. Before zipping the `.brewpageignore`-filtered files, the [publish pipeline](../../docs/cookbook-architecture.md) requires 1-99 files, < 20 MB total and < 5 MB per file. Platform caps are 200 files, 20 MB total and 5 MB per file.
+Each `recipes/<slug>/` supplies a static BrewPage multi-file site. No build or `dist/`. Before zipping the `.brewpageignore`-filtered files, the [publish pipeline](../../docs/cookbook-architecture.md) requires 1-99 files, < 20 MB total and < 5 MB per file. Platform caps are 300 files, 20 MB total and 5 MB per file (video 20 MB).
 
 ## 11. HOW-TO playbook
 
