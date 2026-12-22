@@ -10,7 +10,9 @@ dist/
 .env.local
 .env.*.local
 # private owner-token / published-pages log -- MUST NEVER be tracked (public repo)
-.claude/brewpage-history.md
+brewpage-history.md
+brewpage-recovery.json
+brewpage-reconciliation.json
 
 # editor / OS
 .idea/
@@ -29,12 +31,18 @@ yarn-error.log*
 # Claude Code runtime (per-machine state)
 .claude/logs/
 .claude/tasks/
+.claude/worktrees/
+.claude/agent-memory*/
+.claude/scheduled_tasks*
+.text-optimize/
 
 # Project-level override of ~/.gitignore_global.
-# That global config excludes CLAUDE.md and .claude/; in this repo they ARE
+# That global config excludes CLAUDE.md, AGENTS.md, .mcp.json and .claude/; in this repo they ARE
 # project-tracked artefacts (project identity + team plans + agent definitions),
 # so re-include them. Per-machine state above stays ignored.
 !CLAUDE.md
+!/AGENTS.md
+!/.mcp.json
 !.claude/
 !.claude/teams/
 !.claude/teams/**
@@ -45,6 +53,8 @@ yarn-error.log*
 
 # Backups + generated agent traces stay ignored even inside re-included .claude/ paths
 .claude/**/*.bak
+*.bak.*
+.claude/**/__pycache__/
 .claude/**/trace.jsonl
 
 # Transient run artefacts (per docs.md reports live here but are not version-tracked
