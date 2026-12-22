@@ -1,0 +1,95 @@
+# Values of this review. An edit here changes no file: /brewcode:superreview-setup upgrade "<what changed>" does.
+@@ PROJECT_NAME
+brewpage-cookbook
+@@ ARBITER_AGENT
+general-purpose
+@@ SCOPE_AGENT
+task-tracker
+@@ TRACKER_LABEL
+.claude/features board (read-only)
+@@ SPEC_LOCATION
+.claude/features/tasks/*/spec*.md, .claude/features/tasks/*/design.md
+@@ PLAN_LOCATION
+.claude/features/**
+@@ POLICY_LOCATION
+CLAUDE.md, AGENTS.md, .claude/rules/**, .claude/convention/**, docs/*.md
+@@ TEAM_NOTE
+one developer works here, but the next version tag publishes the tree to a live public site
+@@ PATHSPEC
+'*.html' '*.css' '*.js' '*.mjs' '*.py' '*.json' '*.xml' '*.brewpageignore' '.gitignore' '.github/workflows/*.yml'
+@@ BOARD_DIRS
+'.claude/features'
+@@ TASK_ID_RE
+(T|BUG|M|EPIC)-[A-Z0-9]+(-[A-Z0-9]+)*
+@@ FILE_GROUP_MAP
+| Group | Paths | Agent |
+|---|---|---|
+| prose | `recipes/*.md`, `recipes/rag-guide/content/**`, `recipes/rag-guide/shared/data/prose-ru.js`, visible text of `recipes/rag-guide/*.html` | `cookbook-author` |
+| pages and shared lib | markup of `recipes/rag-guide/*.html`, `recipes/rag-guide/shared/css/**`, `recipes/rag-guide/shared/components/**`, `recipes/rag-guide/shared/data/**` except `prose-ru.js`, `.claude/scripts/gen-code-annot.mjs`, `.claude/scripts/patch-static-codeblocks.mjs` | `recipe-site-architect` |
+| interactive code | `recipes/rag-guide/shared/js/**` | `interactive-engineer` |
+| recipe index | `recipes/index.json`, `recipes/rag-guide/sitemap.xml` | `site-builder` |
+| CI and publishing | `.github/workflows/**`, `.claude/scripts/stamp-*.mjs`, `recipes/rag-guide/.brewpageignore`, `recipes/rag-guide/.brewpage-site.json`, `package.json` | `release-engineer` |
+| everything else | paths that no row above claims | DEGRADED -> Explore |
+@@ RULE_POINTER_TABLE
+| File | What it decides |
+|---|---|
+| `CLAUDE.md` | identity, stack, publishing pipeline, release flow, mandatory cross-links |
+| `AGENTS.md` | which checks a setup change and a recipe change need |
+| `.claude/convention/project-architecture.md` | where things live, what is generated and by which script |
+| `.claude/convention/reference-patterns.md` | which code to copy for page glue, drill panels, lib modules and data, and what not to copy |
+| `.claude/convention/testing-conventions.md` | test conventions; no rows yet |
+| `.claude/rules/content.md` | recipe content essentials: problem first, real code, sources, cross-links |
+| `.claude/rules/docs.md` | one document per topic, places for reports and screenshots |
+| `.claude/rules/github-actions.md` | workflow rules: exact pins, secret masking, least privilege, concurrency, release tags |
+| `.claude/rules/privacy.md` | what must never appear in this public repository |
+| `.claude/rules/site-architecture.md` | shared lib, theme as one file, CSS and JS contracts, no-JS and motion policy |
+| `.claude/rules/tasks.md` | how the task board is changed |
+| `.claude/rules/versions.md` | exact version pins in every artifact |
+| `docs/recipe-authoring.md` | voice, structure and Definition of Done of a recipe |
+| `docs/cookbook-architecture.md` | stack, publish pipeline as built, staging checks |
+@@ FOCUS_TABLE
+| Rank | Focus |
+|---|---|
+| 1 | correctness |
+| 2 | architecture and borders |
+| 3 | reuse |
+| 4 | pinned versions |
+| 5 | business requirements |
+@@ SHARED_SURFACES_TABLE
+| Surface | Paths | Who depends on it |
+|---|---|---|
+| lib modules | `recipes/rag-guide/shared/js/lib/**` | the glue of all 12 pages in `recipes/rag-guide/shared/js/pages/` |
+| base styles and theme tokens | `recipes/rag-guide/shared/css/base.css`, `recipes/rag-guide/shared/css/themes/**` | every page and section stylesheet |
+| chapter toolbar | `recipes/rag-guide/shared/components/page-toolbar.html` | pasted into 11 chapter pages, which must stay the same |
+| map route and search index | `recipes/rag-guide/shared/data/nav.json`, `recipes/rag-guide/shared/data/search-index.json` | the map page, chapter progress and the search box |
+| prose keys and anchors | `data-pk` keys and `pr-*` ids in `recipes/rag-guide/*.html`, `recipes/rag-guide/shared/data/prose-ru.js` | the Russian text, search results and links from outside |
+| publication record | `recipes/rag-guide/.brewpage-site.json`, `recipes/index.json` | the publish workflow, `stamp-url.mjs` and the live address |
+| publish pipeline | `.github/workflows/publish-recipe.yml`, `.claude/scripts/stamp-url.mjs`, `.claude/scripts/stamp-version.mjs` | every tagged release |
+@@ GATES
+gate stamp-tests . node node --test .claude/scripts/stamp-url.test.mjs .claude/scripts/stamp-version.test.mjs
+@@ PROJECT_INVARIANTS_TABLE
+| Invariant | This project | Drift signal |
+|---|---|---|
+| Planned scale | about 40 static recipes, one is live (`CLAUDE.md` section 1); no server and no database | `intent#scale`: caching, queues, locks or a service layer for a static site |
+| Testing policy | `node --test` for the stamping scripts, recipe edits are checked with and without JavaScript (`AGENTS.md`) | `intent#tests`: a test framework, or tests for prose and markup that nobody asked for |
+| Dependency policy | no framework, bundler or build step; third-party files only from a CDN with an exact version (`CLAUDE.md` section 5, `.claude/rules/versions.md`) | `intent#deps`: `dependencies` in `package.json`, a second diagram or search library, a floating version |
+| File layout policy | one document per topic (`.claude/rules/docs.md`); at most 99 staged files per recipe (`CLAUDE.md` section 6) | `intent#files`: a `-v2` copy of a document, one file per code sample, dev files without a publish exclusion |
+| Architecture stance | one shared lib per recipe, a theme is one file of CSS variables, pages work without JavaScript (`.claude/rules/site-architecture.md`) | `intent#arch`: a forked `base.css`, colour values outside a theme file, content that exists only after JavaScript ran |
+@@ DRIFT_EXAMPLES_TABLE
+| Rule | Looks like here |
+|---|---|
+| `intent#scope` | a prose fix in `recipes/rag-guide/search.html` that also restyles `recipes/rag-guide/shared/css/base.css` |
+| `intent#deps` | a CDN script for highlighting next to `recipes/rag-guide/shared/js/lib/code-highlight.js` |
+| `intent#indirection` | a page framework around the `boot` functions in `recipes/rag-guide/shared/js/pages/` |
+| `intent#artifacts` | an edit in `recipes/rag-guide/shared/data/code-annot.js` instead of its source in `recipes/rag-guide/content/` |
+| `intent#policy` | platform moderation internals or an owner token in `docs/brewpage-platform.md` |
+| `intent#skip` | English prose changed in a page, `prose-ru.js` and `search-index.json` left as they were |
+@@ EVIDENCE_COMMANDS_BASH
+```bash
+git diff --stat HEAD
+git log --oneline -20
+git status --short
+git diff --name-only --diff-filter=A HEAD
+git diff HEAD -- package.json '.github/workflows/*.yml'
+git ls-files '*.test.mjs' | wc -l
+```

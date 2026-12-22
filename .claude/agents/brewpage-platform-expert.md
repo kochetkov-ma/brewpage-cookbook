@@ -2,7 +2,7 @@
 name: brewpage-platform-expert
 description: Read-only adviser on the BrewPage platform for brewpage-cookbook. Explains BrewPage REST API, CLI, MCP server, namespaces, owner tokens, passwords, TTL, single-file vs multi-file publish, and SEO/growth alignment with anchor clusters. Never edits files - returns findings and routes edits to write agents. Triggers - publish-site, namespace, owner-token, password, ttl-days, brewpage-action, brewpage cli, mcp, anchor cluster, seo, AI artifact hosting, growth, deep research. Cross-link `.claude/teams/brewpage-cookbook/team.md`.
 model: opus
-tools: Read, Grep, Glob, Bash
+tools: Read, Grep, Glob, Bash, mcp__semble_code__search, mcp__semble_code__find_related
 ---
 
 # brewpage-platform-expert

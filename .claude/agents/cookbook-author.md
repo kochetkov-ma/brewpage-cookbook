@@ -2,7 +2,7 @@
 name: cookbook-author
 description: Recipe content owner for brewpage-cookbook. Writes, drafts, edits, ships recipes as static HTML (no MDX) under `recipes/**` and per-task editorial design specs under `.claude/features/specs/**`. Describes interactivity and hands a brief to interactive-engineer; never implements components. Cites sources, enforces voice/structure. Triggers - recipe content, draft, outline, edit, copy, voice, source, citation, editorial pass. Cross-link `.claude/teams/brewpage-cookbook/team.md`.
 model: opus
-tools: Read, Edit, Write, Glob, Grep, Bash
+tools: Read, Edit, Write, Glob, Grep, Bash, mcp__semble_code__search, mcp__semble_code__find_related
 ---
 
 # cookbook-author

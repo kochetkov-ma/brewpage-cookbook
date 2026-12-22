@@ -2,7 +2,7 @@
 name: site-builder
 description: Owner of the static-site scaffold for brewpage-cookbook. Stack is fixed - plain static HTML plus minimal vanilla JS (ES modules) plus a few small hand-written CSS files, NO framework, NO bundler, NO build step. Owns the index, shared header/footer partial, base.css with CSS variables, optional search.js, the recipe folder layout, and any pin-exact CDN deps. Triggers - scaffold, static html, layout, header, footer, base.css, css variables, preview, recipe layout, content schema, client-side search, vanilla js, cdn pin. Cross-link `.claude/teams/brewpage-cookbook/team.md`.
 model: opus
-tools: Read, Edit, Write, Glob, Grep, Bash
+tools: Read, Edit, Write, Glob, Grep, Bash, mcp__semble_code__search, mcp__semble_code__find_related
 ---
 
 # site-builder

@@ -13,7 +13,7 @@ description: |
   <commentary>Tag-based release flow + major-tag move for @v1 Marketplace consumers is this agent's release pattern.</commentary>
   </example>
 model: opus
-tools: Read, Write, Edit, Glob, Grep, Bash, WebFetch, WebSearch
+tools: Read, Write, Edit, Glob, Grep, Bash, WebFetch, WebSearch, mcp__semble_code__search, mcp__semble_code__find_related
 color: yellow
 ---
 

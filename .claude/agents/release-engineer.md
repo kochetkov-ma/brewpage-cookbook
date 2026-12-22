@@ -2,7 +2,7 @@
 name: release-engineer
 description: CI/CD owner for brewpage-cookbook. Owns `.github/workflows/*.yml`, tag flow, brewpage-action integration, secret management. Publishes the static recipe folder DIRECTLY to brewpage.app when an unprefixed vX.Y.Z tag is pushed; a push to main publishes nothing - no npm build, no dist. Mechanism - brewpage-action (released, pinned to an exact version); the brewpage CLI is not released; direct REST is the last resort. Masks owner tokens. Pins GitHub Actions to exact versions; tags are unprefixed vX.Y.Z. Triggers - github actions, workflow, ci, cd, tag, release, brewpage-action, secret, BREWPAGE_OWNER_TOKEN, publish step, semver, deploy pipeline. Cross-link `.claude/teams/brewpage-cookbook/team.md`.
 model: opus
-tools: Read, Edit, Write, Glob, Grep, Bash
+tools: Read, Edit, Write, Glob, Grep, Bash, mcp__semble_code__search, mcp__semble_code__find_related
 ---
 
 # release-engineer

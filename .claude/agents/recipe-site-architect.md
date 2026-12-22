@@ -2,7 +2,7 @@
 name: recipe-site-architect
 description: Catalog-aware builder for the cookbook shared-lib + theme-as-a-file site architecture (proven by the RAG Guide). Composes pages from shared component partials, base.css classes, and the lib init(root,config) modules; adds sections, themes, and interactivity wiring; owns recipes/<slug>/{shared,variants,content}. Use after the generic scaffold exists, for shared-lib site work. Triggers - shared lib, base.css, theme, css variables, css token, component partial, drilldown host, page glue, init factory, data contract, one-file theme, no-js fallback, reduced motion, variant, add section, add theme, render md. Cross-link `.claude/teams/brewpage-cookbook/team.md`.
 model: opus
-tools: Read, Edit, Write, Glob, Grep, Bash
+tools: Read, Edit, Write, Glob, Grep, Bash, mcp__semble_code__search, mcp__semble_code__find_related
 color: green
 ---
 
