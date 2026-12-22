@@ -15,7 +15,7 @@ last_updated: "2026-10-13"
 > The `Updated` field below is the SESSION snapshot date; frontmatter `last_updated` is generator
 > provenance and is NOT touched on a rewrite.
 
-- **Updated:** 2026-10-13
+- **Updated:** 2026-12-22
 - **In flight:** -- (task ids being worked right now)
 - **Moved since last update:** -- (`<ID>: todo -> progress`, one line each)
 - **Blocked:** -- (`<ID>: what blocks it / who unblocks it`)
