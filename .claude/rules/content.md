@@ -6,18 +6,16 @@ paths: ["**/*"]
 
 # Recipe content essentials
 
-> Pointer-level only. Full guide + DoD: `docs/recipe-authoring.md`.
+> Read `docs/recipe-authoring.md` before drafting. It defines the full DoD.
 
 | Rule | Detail |
 |------|--------|
 | Teaching artifact | every recipe = interactive teaching artifact; !=blog post |
 | Problem-first | open with concrete problem + runnable solution path BEFORE theory |
-| Real code | runnable working code; !=pseudocode unless explicitly labelled |
+| Real code | snippets run as written. Put `# pseudocode` on the line above pseudocode. Label partial samples and link to full source. |
 | Interactivity | >=1 interactive element (diagram drill-down, mini-game, calculator, sandbox) |
-| Cite claims | every technical claim cites an inline primary source |
+| Cite claims | link every fact, decision and number inline to a primary source. Reputable secondary sources only as a last resort when no primary exists. Keep a `## Sources` section per recipe. |
 | ASCII only | ASCII punctuation -- !=smart quotes / em-dash / unicode dingbats |
-| Close strong | end with "try it yourself" / "next steps" pointer |
-| Cross-links | mandatory back-links to `https://brewpage.app` + `https://github.com/kochetkov-ma/brewpage-openapi` |
-| Role split | CA describes the interactivity; IE implements it -- !=blur the boundary |
-
-Anything not covered here -> `docs/recipe-authoring.md` (authoritative DoD).
+| Close strong | end with "try it yourself" / "next steps": a concrete action and a pointer to a related recipe |
+| Cross-links | link to `https://brewpage.app` and `https://github.com/kochetkov-ma/brewpage-openapi` in every published page's **About this recipe** footer, every README and every package/Marketplace listing |
+| Role split | CA describes each interaction in prose and leaves a matching HTML-comment brief at its insertion point. Only IE implements the interactive JS. |

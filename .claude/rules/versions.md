@@ -2,35 +2,28 @@
 paths: ["**/*"]
 ---
 
-[DICT: REG=registry, GHA=GitHub Actions]
-
 # Versions -- pinning discipline (highest-priority rule)
 
-!=floating versions ANYWHERE. Pin exact `X.Y.Z` in every artifact.
-
-| Avoid | Instead |
-|-------|---------|
-| `@latest`, `latest`, `:stable`, `:edge`, `@main` | exact `X.Y.Z` |
-| caret `^x.y` / tilde `~x.y` without verifying X.Y.Z | exact `X.Y.Z` |
-| GHA `@v4` / `@main` | `@vX.Y.Z` |
+Pin verified, exact versions in EVERY artifact. Never use floating or unverified tags (`@latest`, `latest`, `:latest`, `:stable`, `:edge`, `@main`), caret `^x.y` or tilde `~x.y` ranges, or major-only action refs (`@v4`).
 
 ## Stack note -- where pins actually live
 
-This project is plain static HTML + minimal vanilla JavaScript (ES modules) + one small hand-written CSS file. NO framework, NO bundler, NO build step. Each recipe is a static folder published directly to BrewPage as a multi-file site. Because there is no framework or build, the main pin surface is third-party CDN `<script src>` / `<link href>` URLs.
+Static HTML + minimal vanilla JavaScript (ES modules) + hand-written CSS (`base.css`, theme and section styles). No framework, bundler or build step. Third-party CDN URLs are the main pin surface. The [publish pipeline](../../docs/cookbook-architecture.md) stamps the version, stamps URLs for updates and stages a filtered ZIP for each BrewPage multi-file site.
 
 ## Pin in every artifact
 
 | Artifact | Form |
 |----------|------|
-| CDN `<script src>` URLs | `.../pkg@X.Y.Z/...` -- !=`@latest` (e.g. a charting lib pinned to its exact version in the URL) |
-| CDN `<link href>` stylesheet URLs | `.../pkg@X.Y.Z/...` -- !=`@latest` |
-| GHA action refs | `owner/action@vX.Y.Z` |
+| CDN `<script src>` / `<link href>` URLs (e.g. charting lib) | `.../pkg@X.Y.Z/...` |
+| Docker `FROM` | exact `X.Y.Z` image tag |
+| GitHub Actions `uses:` (including `brewpage-action`) | `owner/action@vX.Y.Z` only. No commit hashes. |
+| GitHub-hosted Ubuntu `runs-on` | explicit OS release, e.g. `ubuntu-24.04`, never `ubuntu-latest` |
 | Any small npm tool (e.g. a static preview server) | `"pkg": "X.Y.Z"` (no `^`/`~`) |
 
 ## Procedure (before pinning anything)
 
-1. Fetch latest stable from REG: npm `curl -s https://registry.npmjs.org/<pkg>/latest | jq -r .version`.
-2. Scoped npm -- URL-encode `@` + `/` (e.g. `@scope%2Fpkg`).
-3. Pin the exact resolved `X.Y.Z`. Re-verify quarterly + on major upstream news.
+1. Resolve the latest stable version from the relevant registry. For GitHub Actions, verify the release tag per `.claude/rules/github-actions.md`.
+2. For npm use `curl -s https://registry.npmjs.org/<pkg>/latest | jq -r .version`. For scoped packages URL-encode `@` + `/` (e.g. `@scope%2Fpkg`).
+3. Pin the exact resolved version in the artifact's format above. Re-verify quarterly + on major upstream news.
 
 Reason: reproducibility -- today's build must match next month's. Precedent: Scalar CDN `@latest` broke brewpage-openapi.

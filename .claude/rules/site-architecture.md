@@ -6,16 +6,18 @@ paths: ["**/*"]
 
 # Site architecture -- shared-lib + theme-as-a-file
 
-Governs EVERY cookbook recipe site. Proven by the RAG Guide 3-variant prototype (`recipes/rag-guide/`). Plain static HTML + vanilla ES modules + one hand-written CSS file. No framework, no bundler, no build step. Read this before scaffolding or extending any recipe.
+Read before scaffolding or extending ANY recipe. Use static HTML, vanilla ES modules and hand-written CSS under `shared/css/` (`base.css`, one theme file, one stylesheet per section). No framework, bundler or build step.
+
+The RAG Guide 3-variant prototype established this model. For the live Atlas site in `recipes/rag-guide/`, follow `recipes/rag-guide/AtlasMD.md`.
 
 ## 1. Core model -- one shared lib, theme is one file
 
 | Principle | Detail |
 |-----------|--------|
-| One shared lib per site | A single `shared/` library (css + components + js + data) serves every page + variant of one recipe. !=fork per page, !=fork per variant. |
-| Theme = one file | A variant/theme is ONE CSS-variables file: `shared/css/themes/<name>.css`. It (re)defines the same `:root` token set; only VALUES differ. |
-| Swap = one `<link>` | Reskinning a page = swapping the single theme `<link>`. In every variant `index.html` that theme line is the ONLY differing line (`base.css` link + page-glue `<script>` are identical). |
-| base.css never forked | `base.css` is shared by ALL variants. Never copy/fork it per theme. Prototype themes: `ink.css` (dark), `paper.css` (light), `blueprint.css`. |
+| Shared lib | One `shared/` library (css + components + js + data) per recipe. Never fork per page or variant. |
+| Theme | ONE `shared/css/themes/<name>.css` per theme. Same `:root` tokens, different VALUES only. |
+| Swap | Change only the theme `<link>`. Variant `index.html` files MUST otherwise match, including the `base.css` link and page-glue `<script>`. |
+| Shared base | Never copy/fork `base.css` per theme. Prototype themes: `ink.css` (dark), `paper.css` (light), `blueprint.css`. |
 
 ## 2. CSS contract -- structure vs tokens
 
@@ -39,7 +41,7 @@ Token namespace each theme MUST supply (full list in `base.css` header): color `
 | lib | `shared/js/lib/<name>.js` | one responsibility per module; each exports the factory `export function init(rootEl, config) { ...; return { destroy() {} }; }` (a renderer may also return `render(step)`). No global state; IE owns internals. |
 | page glue | `shared/js/pages/<page>.js` | SB owns wiring. Imports the lib modules a page needs, finds hosts by documented selectors, calls `init(host, config)`, collects instances, calls `destroy()` on `pagehide`. Sets `document.documentElement.classList.add("has-js")` to flip `.js-only`/`.no-js-only`. Loaded as `<script type="module">`. |
 
-Built lib modules + mount: `dom.js` (shared DOM/fetch-json helpers), `a11y.js` (focus, roving-tabindex, live region, reduced-motion query), `i18n.js` (active-lang label store), `drilldown.js` (`[data-component="drilldown-host"]`), `timeline.js` (`.timeline`), `process-anim.js` (renders one worked-example step into a `[data-slot="anim"]`), `glossary.js` (binds `[data-term]`/`.term` over `document.body`), `search.js` (`[data-component="search-box"]`). Page glue built: `pages/landing.js` (variant entry pages -- all 3 variants load the SAME module), `pages/stage.js` (single stage page).
+Prototype modules + mounts: `dom.js` (DOM/fetch-json helpers), `a11y.js` (focus, roving-tabindex, live region, reduced-motion query), `i18n.js` (active-lang labels), `drilldown.js` (`[data-component="drilldown-host"]`), `timeline.js` (`.timeline`), `process-anim.js` (one worked-example step in `[data-slot="anim"]`), `glossary.js` (`[data-term]`/`.term` over `document.body`), `search.js` (`[data-component="search-box"]`). All 3 prototype variants share `pages/landing.js`. The single stage page uses `pages/stage.js`. See `recipes/rag-guide/AtlasMD.md` for the live module map.
 
 ## 5. Diagrams + motion
 
@@ -48,7 +50,7 @@ Built lib modules + mount: `dom.js` (shared DOM/fetch-json helpers), `a11y.js` (
 | Inline SVG only | Diagrams are hand-written inline SVG with `.node`/`.edge`/`.node__label` class hooks. NO diagram library. |
 | transform/opacity only | Animate transform + opacity only (compositor-safe). One rAF clock drives sequencing (timeline.js). |
 | Gated motion | Run animation only when on-screen (IntersectionObserver) AND `prefers-reduced-motion: no-preference`. Reduced-motion => manual stepper over the SAME DOM (snap to end state, identical markup). |
-| No-JS degradation | Each interactive host ships a static, meaningful inline-SVG/flat schematic + full prose inside `.no-js-only`; the live mount is `.js-only`. JS only ENHANCES. Page works with JS off. |
+| No-JS degradation | Each host includes a meaningful static inline-SVG/flat schematic + full prose in `.no-js-only` and a live mount in `.js-only`. The page MUST work without JS. For recipe edits, check every affected page with JS enabled and disabled. |
 
 ## 6. Content -- md-as-source, agent-rendered static (strategy A)
 
@@ -80,11 +82,14 @@ Vanilla only -- no framework, no bundler, no build. CDN deps: prefer ZERO. Any u
 
 ```
 recipes/<slug>/
-  variants/<name>/index.html        # entry page per theme; only theme <link> differs
+  index.html                        # recipe entry page
+  *.html                            # additional pages as needed
+  variants/<name>/index.html        # theme variants; only theme <link> differs
   content/<lang>/*.md               # editorial md source (manuscript)
   shared/
     css/
       base.css                      # structure + components, vars only for color/space/motion
+      <section>.css                 # one stylesheet per section
       themes/<name>.css             # ONE tokens file per theme
     components/*.html               # copy-in HTML partials (source of truth)
     data/                           # diagram-data.js, glossary.json, worked-example.json, nav.json
@@ -93,7 +98,7 @@ recipes/<slug>/
       pages/*.js                    # page glue (wires lib onto hosts)
 ```
 
-Each `recipes/<slug>/` supplies the static files for a BrewPage multi-file site. The publish workflow uploads a `.brewpageignore`-filtered ZIP without a build or `dist/` directory. Platform caps are 20 MB total, 200 files and 5 MB per file. See [the publish pipeline](../../docs/cookbook-architecture.md) for staging checks.
+Each `recipes/<slug>/` supplies a static BrewPage multi-file site. No build or `dist/`. Before zipping the `.brewpageignore`-filtered files, the [publish pipeline](../../docs/cookbook-architecture.md) requires 1-99 files, < 20 MB total and < 5 MB per file. Platform caps are 200 files, 20 MB total and 5 MB per file.
 
 ## 11. HOW-TO playbook
 
