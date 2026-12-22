@@ -1,7 +1,7 @@
 # RAG Guide
 
 > First recipe of the **BrewPage Cookbook**. Status: DRAFT of this prose file only (the bootstrap draft, started 2026-05-21); the recipe itself is live at https://zxlmo54kzt.brewpage.app/ and is built from `recipes/rag-guide/`.
-> Plan: [`.claude/features/specs/T-RECIPE-RAG-GUIDE.md`](../.claude/features/specs/T-RECIPE-RAG-GUIDE.md).
+> Plan: [`.claude/features/tasks/T-RECIPE-RAG-GUIDE/spec.md`](../.claude/features/tasks/T-RECIPE-RAG-GUIDE/spec.md).
 
 ## TL;DR
 

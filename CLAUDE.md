@@ -19,13 +19,13 @@ LLM-facing brief + index for **brewpage-cookbook**. Read this first; lazy-load d
 | RAG Guide design system (Atlas tokens, component catalog, lib decomposition, as-built module map, do-not rules) | building/editing the RAG Guide site or its theme/components | `recipes/rag-guide/AtlasMD.md` |
 | Social-posting assets (channels incl. LinkedIn, per-channel rules, ready-to-publish post drafts) -- git-ignored, not published | writing/editing any social post (LinkedIn etc.) for a recipe | `posting/CLAUDE.md` |
 
-Per-recipe editorial plans live as per-task design specs in `.claude/features/specs/<TASK-ID>.md` (e.g. `.claude/features/specs/T-RECIPE-RAG-GUIDE.md`), authored by `CA` and linked from the matching task card.
+Per-recipe editorial plans live as per-task design specs in `.claude/features/tasks/<TASK-ID>/spec.md` (e.g. `.claude/features/tasks/T-RECIPE-RAG-GUIDE/spec.md`), authored by `CA` and linked from the matching task card.
 
 `AtlasMD.md` is the canonical RAG Guide design-system doc (supersedes `mokups/DESIGN-ATLAS.md`, kept only as the landing derivation note). `RATING.md`, the metro variant, and the rejected mockups were dropped. The live site source is `recipes/rag-guide/`: `index.html` Atlas MAP landing + 11 chapter pages (`what-rag.html`, `why-rag.html`, `search.html`, ...) on the shared `shared/` lib (css themes + component partials + `js/lib` modules + `js/pages` glue).
 
 ## 3. Task tracking flow
 
-`.claude/features/board.md` = **canonical task list + status**. Folder == status: `backlog/` -> `todo/` -> `progress/` (task file MANDATORY) -> `closed/`; `specs/` holds per-task design specs. No root `TODO.md` -- never create one. Ship-state prose = `.claude/features/STATUS.md` (board links it, no duplication). IDs: UPPER-KEBAB `<PREFIX>-<DOMAIN>-<SLUG>` (`T-`/`BUG-`/`M-`/`EPIC-`; domain in `{RECIPE, PLATFORM, CONTENT, INTERACTIVE, CI, DOCS, SEO}`).
+`.claude/features/board.md` = **canonical task list + status**. Folder == status: `backlog/` -> `todo/` -> `progress/` (task file MANDATORY) -> `closed/`; `tasks/<TASK-ID>/spec.md` holds per-task design specs. No root `TODO.md` -- never create one. Ship-state prose = `.claude/features/STATUS.md` (board links it, no duplication). IDs: UPPER-KEBAB `<PREFIX>-<DOMAIN>-<SLUG>` (`T-`/`BUG-`/`M-`/`EPIC-`; domain in `{RECIPE, PLATFORM, CONTENT, INTERACTIVE, CI, DOCS, SEO}`).
 
 **Bookend rule (`.claude/rules/tasks.md` R1/R2):**
 - **R1 / FIRST sub-task -> claim:** move file `todo/ -> progress/`, set `status: progress` + `owner`, bump `updated`, move board row Todo->Progress, fix counts + current focus.
@@ -39,7 +39,7 @@ Eight agents under `.claude/agents/`. All model `opus`. `TT` owns the board; `br
 
 | Agent | Role | When to use |
 |-------|------|-------------|
-| `CA` | Recipe content -- plans, drafts, edits, ships `recipes/**` + `.claude/features/specs/**`; voice + citations | recipe content, draft, outline, edit, voice, source, citation, editorial pass |
+| `CA` | Recipe content -- plans, drafts, edits, ships `recipes/**` + `.claude/features/tasks/*/spec.md`; voice + citations | recipe content, draft, outline, edit, voice, source, citation, editorial pass |
 | `SB` | Site scaffold + shared static structure; shared layout HTML, the base CSS, search wiring, CDN deps | scaffold, layout, shared html, css, client-side search, dependency, cdn, css-variables decision |
 | `recipe-site-architect` | Shared-lib + theme-as-a-file site work once the scaffold exists; composes pages from component partials, `base.css` classes and lib `init(root, config)` modules; owns `recipes/<slug>/{shared,variants,content}` | shared lib, base.css, theme, css token, component partial, page glue, data contract, no-js fallback, add section, add theme |
 | `IE` | Builds every interactive element (C4 drill-down, mini-games, sandboxes, visualisers); reusable vanilla-JS snippets | interactive, component, c4, svg, drill-down, mini-game, sandbox, visualiser, slider, playground |
@@ -120,3 +120,5 @@ Hard rule from `ECOSYSTEM-PLAN.md` (coordination repo): **every `README`, every 
 - https://github.com/kochetkov-ma/brewpage-openapi
 
 A page missing either link is not done.
+
+After every finished large task run `/memory-sync`.

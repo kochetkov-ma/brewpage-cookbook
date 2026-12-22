@@ -12,7 +12,7 @@ It has its own release cadence, independent of the BrewPage REST API contract.
 
 **Precedent:** [`anthropic-cookbook`](https://github.com/anthropics/anthropic-cookbook) (interactive AI guides) and Stripe Press (a standalone editorial brand under a developer platform). The cookbook plays the same role for BrewPage: a curated, branded body of work that demonstrates the platform without being the platform.
 
-**Target:** roughly **40 recipes** over time, covering AI artifact patterns, agent workflows, content hosting, and MCP integrations. The first recipe is the long-form interactive **RAG Guide** (plan: [`.claude/features/specs/T-RECIPE-RAG-GUIDE.md`](../.claude/features/specs/T-RECIPE-RAG-GUIDE.md)), which doubles as the production dogfood for the publish pipeline.
+**Target:** roughly **40 recipes** over time, covering AI artifact patterns, agent workflows, content hosting, and MCP integrations. The first recipe is the long-form interactive **RAG Guide** (plan: [`.claude/features/tasks/T-RECIPE-RAG-GUIDE/spec.md`](../.claude/features/tasks/T-RECIPE-RAG-GUIDE/spec.md)), which doubles as the production dogfood for the publish pipeline.
 
 This repository is **one module** in the BrewPage ecosystem. It knows about only two external surfaces: the [brewpage.app](https://brewpage.app) platform (the publish target) and the [`brewpage-openapi`](https://github.com/kochetkov-ma/brewpage-openapi) coordination repo (the REST contract source of truth). All other ecosystem modules are intentionally invisible from here -- link to their public package docs; never wire cross-repo agent calls.
 
@@ -69,7 +69,7 @@ brewpage-cookbook/
   .claude/
     agents/              -- domain agents (cookbook-author, site-builder, interactive-engineer, ...)
     features/            -- task board (canonical work list) + per-task tracking
-      specs/             -- per-recipe plans (one design spec per recipe, written before drafting)
+      tasks/<ID>/spec.md -- per-recipe plans (one design spec per recipe, written before drafting)
     rules/               -- auto-loaded coding/content/version rules
     teams/brewpage-cookbook/
       team.md            -- agent team definition (8 agents)
@@ -77,8 +77,8 @@ brewpage-cookbook/
 
 Two parallel "plan" surfaces, with distinct scopes:
 
-- **`.claude/features/specs/<TASK-ID>.md`** -- per-task editorial design specs, one per recipe (goal, scope, milestones, open questions, Definition of Done). Authored by `cookbook-author`, linked from the matching task card. Written before drafting.
-- **`.claude/features/`** -- the operational **task board** (canonical work list across the whole repo); `specs/` holds the per-task design specs above. See section 8.
+- **`.claude/features/tasks/<TASK-ID>/spec.md`** -- per-task editorial design specs, one per recipe (goal, scope, milestones, open questions, Definition of Done). Authored by `cookbook-author`, linked from the matching task card. Written before drafting.
+- **`.claude/features/`** -- the operational **task board** (canonical work list across the whole repo); `tasks/<TASK-ID>/spec.md` holds the per-task design specs above. See section 8.
 
 ---
 
@@ -88,15 +88,15 @@ Each recipe moves through a fixed sequence -- there is no migration or build sta
 
 ```
 PLAN                          AUTHOR                       PUBLISH
-.claude/features/specs/   ->  recipes/<slug>/          ->  live on
-<TASK-ID>.md                  index.html + css/js/svg      brewpage.app
+.claude/features/tasks/   ->  recipes/<slug>/          ->  live on
+<TASK-ID>/spec.md             index.html + css/js/svg      brewpage.app
                               (static HTML/CSS/JS)         (multi-file site, no build)
 ```
 
-1. **Plan** -- write `.claude/features/specs/<TASK-ID>.md`: goal, audience, scope, interactivity targets, milestones, open questions, Definition of Done.
+1. **Plan** -- write `.claude/features/tasks/<TASK-ID>/spec.md`: goal, audience, scope, interactivity targets, milestones, open questions, Definition of Done.
 2. **Author** -- write static files in `recipes/<slug>/`: `index.html`, any further `.html` pages, shared CSS, vanilla-JS modules for interactivity, and inline SVG or image assets. No intermediate build format or compilation is required.
 3. **Publish** -- stamp the version and, for updates, the URLs. Stage the filtered files, check the limits and publish the ZIP as a BrewPage multi-file site (section 5).
-4. **Mark SHIPPED** -- once live, mark `.claude/features/specs/<TASK-ID>.md` `SHIPPED`, update the `README.md` recipe index and `recipes/index.json`, and pin the live URL.
+4. **Mark SHIPPED** -- once live, mark `.claude/features/tasks/<TASK-ID>/spec.md` `SHIPPED`, update the `README.md` recipe index and `recipes/index.json`, and pin the live URL.
 
 **Drift checklist on ship:** verify the static folder, both index entries, the CI publish step if the recipe gets its own URL or secret, and the plan's `SHIPPED` status.
 
@@ -198,5 +198,5 @@ Every recipe must include at least one interactive element. Each element is a sm
 
 ## 8. Canonical work list & authoring reference
 
-- **Task board (canonical work list):** [`.claude/features/board.md`](../.claude/features/board.md). Single source of truth for what work is in flight across the repo; folder/status conventions and the tracking procedure live alongside it under `.claude/features/`. Per-recipe editorial plans live as per-task design specs under `.claude/features/specs/` (`.claude/features/specs/<TASK-ID>.md`; see section 3).
+- **Task board (canonical work list):** [`.claude/features/board.md`](../.claude/features/board.md). Single source of truth for what work is in flight across the repo; folder/status conventions and the tracking procedure live alongside it under `.claude/features/`. Per-recipe editorial plans live as per-task design specs under `.claude/features/tasks/` (`.claude/features/tasks/<TASK-ID>/spec.md`; see section 3).
 - **Recipe authoring (voice + Definition of Done):** [`docs/recipe-authoring.md`](./recipe-authoring.md) -- the editorial standard every recipe must meet (concrete-problem opening, real working code, at least one interactive element, cited sources, a "try it yourself" / "next steps" close, and the per-recipe DoD).
