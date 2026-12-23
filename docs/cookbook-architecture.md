@@ -198,5 +198,5 @@ Every recipe must include at least one interactive element. Each element is a sm
 
 ## 8. Canonical work list & authoring reference
 
-- **Task board (canonical work list):** [`.claude/features/board.md`](../.claude/features/board.md). Single source of truth for what work is in flight across the repo; folder/status conventions and the tracking procedure live alongside it under `.claude/features/`. Per-recipe editorial plans live as per-task design specs under `.claude/features/tasks/` (`.claude/features/tasks/<TASK-ID>/spec.md`; see section 3).
+- **Task board (canonical work list):** [`.claude/features/board.md`](../.claude/features/board.md). Single source of truth for what work is in flight across the repo; `tasks.mjs` generates it from the `status` field of each task file, and the procedure is in [`.claude/features/TRACKER.md`](../.claude/features/TRACKER.md). Per-recipe editorial plans live as per-task design specs under `.claude/features/tasks/` (`.claude/features/tasks/<TASK-ID>/spec.md`; see section 3).
 - **Recipe authoring (voice + Definition of Done):** [`docs/recipe-authoring.md`](./recipe-authoring.md) -- the editorial standard every recipe must meet (concrete-problem opening, real working code, at least one interactive element, cited sources, a "try it yourself" / "next steps" close, and the per-recipe DoD).

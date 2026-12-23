@@ -185,7 +185,7 @@ When a recipe goes live, update these in the same change:
 - `recipes/index.json` -- the recipes index row (also feeds client-side search).
 - `README.md` -- the recipe index entry.
 - CI publish step -- if the recipe gets its own URL or owner-token secret.
-- `features/<NN>-<name>.md` -- the plan, marked `SHIPPED`.
+- `.claude/features/tasks/<TASK-ID>/spec.md` -- the plan, marked `SHIPPED`.
 
 **When the BrewPage REST API changes upstream:**
 
