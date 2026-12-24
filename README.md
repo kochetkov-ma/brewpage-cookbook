@@ -74,7 +74,7 @@ There is no bundler, no compile step, and no `dist/`: a recipe is a self-contain
 Pushing an unprefixed `vX.Y.Z` tag runs the [publish workflow](./.github/workflows/publish-recipe.yml), which publishes the recipe's static folder directly to BrewPage as a multi-file site and creates a GitHub Release -- there is no build step (a recipe is a multi-file bundle, so it must fit 20 MB total / 300 files / 5 MB per file, 20 MB for a video). A push to `main` publishes nothing. The publish mechanism is chosen in preference order, falling back only as needed:
 
 1. **`brewpage-action`** -- in use; this repo is its first production consumer (dogfood). [`kochetkov-ma/brewpage-action`](https://github.com/kochetkov-ma/brewpage-action), pinned to an exact version in the workflow.
-2. **`brewpage` CLI** -- `npx brewpage publish-site ./recipes/<slug>`; planned, not yet released on npm.
+2. **`brewpage` CLI** -- on [npm](https://www.npmjs.com/package/brewpage), publishes one file (`npx brewpage@0.1.1 page.html`); it cannot publish a multi-file site, so a recipe needs 1 or 3.
 3. **Direct REST** against `https://brewpage.app` -- last resort.
 
 Each recipe has its own BrewPage owner token, stored as a masked GitHub repo secret and injected at CI time. Owner tokens are never committed and are not recoverable. Merging to `main` only lands content; the live URL changes when a tag (unprefixed `vX.Y.Z`) is pushed.

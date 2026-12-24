@@ -145,7 +145,7 @@ Three ways to publish, lowest-level first:
 
 3. **`brewpage-action` GitHub Action** (`kochetkov-ma/brewpage-action`) -- ecosystem module; released and in use: the preferred path for CI publishing, with this cookbook as its first production consumer (dogfood). [cookbook `CLAUDE.md` §6, cookbook README §"Publishing"] Release status: **see `ecosystem.md`** -- do not assert a version here.
 
-> Treat both the CLI and the Action as ecosystem modules and reference `ecosystem.md` for their current release state and exact invocation. The Action is released and in use. The CLI is not released; until it is, the REST API in §2 is its fallback.
+> Treat both the CLI and the Action as ecosystem modules and reference `ecosystem.md` for their current release state and exact invocation. The Action is released and in use. The CLI is released but publishes one file at a time; a multi-file site goes through the Action or the REST API in §2.
 
 ### Owner-token model
 
@@ -210,7 +210,7 @@ Cookbook recipes are interactive and often embed third-party widgets (videos, co
 
 ## Caveats / facts not fully confirmable in source
 
-- **CLI and Action release status / versions** -- intentionally not asserted here. The platform `llms.txt` advertises only the MCP server (`brewpage-mcp`) and the Claude Code `brewdoc:publish` skill as tooling [S5 lines 89-96]; the cookbook's own CLAUDE.md/README describe `brewpage-action` as released and in use and the `brewpage` CLI as planned, not on npm. Confirm current status in `ecosystem.md`. (verify in `ecosystem.md`)
+- **CLI and Action release status / versions** -- intentionally not asserted here. The platform `llms.txt` names the MCP server (`brewpage-mcp`), the Claude Code `brewdoc:publish` skill and the `brewpage` CLI on npm among its tools [S5]; the cookbook's own README describes `brewpage-action` as released and in use and the CLI as on npm, for one file at a time. Confirm current status in `ecosystem.md`. (verify in `ecosystem.md`)
 - **Create and update identity.** A create response may refer to an existing publication. Preserve its returned identity and link. Use `PUT /api/html/{ns}/{id}` with the original `X-Owner-Token` to update a specific owned publication.
 
 ---
