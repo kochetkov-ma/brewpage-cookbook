@@ -84,7 +84,7 @@ Do not write top-to-bottom on the first pass. Work in this order:
 2. **Write the sign-off blocks early** -- a `Sources` section, a `Try it yourself` section, a `Next steps` section, and the **About this recipe** cross-link footer. Writing the ending first keeps the body pointed at a destination.
 3. **Expand chapters last.** Fill each section with prose, working code, and the interactive briefs (section 4). Lead each chapter with its problem, same as the recipe as a whole.
 
-A chapter still skeleton stays marked with a visible `Draft skeleton.` note and a one-line description of what it must cover. The current `recipes/rag-guide.md` draft is the worked example (it moves into a `recipes/rag-guide/` folder once built) -- TL;DR, chapter table with status, skeleton chapters with inline interactive targets, and sign-off blocks in place.
+Mark each unfinished chapter with a visible `Draft skeleton.` note and a one-line description of what it must cover. The prose draft `recipes/rag-guide.md` illustrates the TL;DR, chapter status table, skeleton chapters with inline interactive targets and sign-off blocks. See the [editorial plan](../.claude/features/tasks/T-RECIPE-RAG-GUIDE/spec.md) and [published recipe source](../recipes/rag-guide/) for the finished example. The entry page is `recipes/rag-guide/index.html`.
 
 ---
 
@@ -152,7 +152,7 @@ Put them in the recipe's `**About this recipe**` footer (and wherever the page c
 ```markdown
 **About this recipe**
 
-- Part of the [BrewPage Cookbook](../README.md).
+- Part of the [BrewPage Cookbook](https://github.com/kochetkov-ma/brewpage-cookbook).
 - Published live on [brewpage.app](https://brewpage.app).
 - Source contract for the BrewPage API: [brewpage-openapi](https://github.com/kochetkov-ma/brewpage-openapi).
 ```
@@ -165,10 +165,11 @@ A recipe ships only when **all** of these are true. Derive the recipe-specific p
 
 - [ ] **All chapters complete** and an editorial pass done end to end.
 - [ ] **Every interactive element works with no console errors** in the latest Chrome, Firefox, and Safari.
+- [ ] **Every affected page works with JavaScript enabled and disabled.** Without JavaScript, check the static diagram and full explanatory text at each interactive host.
 - [ ] **Lighthouse: performance >= 90, accessibility >= 95.**
 - [ ] **Client-side search returns hits in < 100ms** on the recipe's full corpus.
 - [ ] **Cross-links present on every page** -- `brewpage.app` and `brewpage-openapi` (section 6).
-- [ ] **Recipe added to the `README.md` index** and to the `recipes/` table, with its live URL pinned.
+- [ ] **Recipe listed in `README.md` and `recipes/index.json`** with its live URL pinned in both.
 - [ ] **The corresponding `.claude/features/tasks/<TASK-ID>/spec.md` plan is marked `SHIPPED`.**
 
 If any box is unchecked, the recipe is in progress, not shipped. Do not tag a milestone (`vX.Y.Z`) until every box is checked.
