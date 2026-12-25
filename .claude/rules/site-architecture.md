@@ -98,12 +98,12 @@ recipes/<slug>/
       pages/*.js                    # page glue (wires lib onto hosts)
 ```
 
-Each `recipes/<slug>/` supplies a static BrewPage multi-file site. No build or `dist/`. Before zipping the `.brewpageignore`-filtered files, the [publish pipeline](../../docs/cookbook-architecture.md) requires 1-99 files, < 20 MB total and < 5 MB per file. Platform caps are 300 files, 20 MB total and 5 MB per file (video 20 MB).
+Each `recipes/<slug>/` supplies a static BrewPage multi-file site. No build or `dist/`. Before zipping the `.brewpageignore`-filtered files, the [publish pipeline](../../docs/cookbook-architecture.md) requires 1-99 files, < 20 MB total and < 5 MB per file. See [CLAUDE.md, section 5](../../CLAUDE.md#5-stack-simplest-plain-html-no-build-step) for platform caps, including the video exception.
 
 ## 11. HOW-TO playbook
 
 | Task | Steps |
 |------|-------|
 | Add a section | CA writes `content/<lang>/<slug>.md`, hand-ports to a `<section>`/`<div data-content="<slug>">` host in the page; add `{ slug, title, href }` to `nav.json`; if it needs interactivity, wire it in the page-glue module (SB). |
-| Add interactivity | IE adds a new `shared/js/lib/<name>.js` exporting `init(rootEl, config) { return { destroy() {} } }`; CA/SB add the host markup with `data-component`/`data-slot`; SB imports + instantiates it in the page glue on the documented selector. Hand off via a brief naming host selector + config + data source (CA describes, IE implements -- do not blur). |
+| Add interactivity | IE adds `shared/js/lib/<name>.js` exporting `init(rootEl, config) { return { destroy() {} } }`; CA/SB add host markup with `data-component`/`data-slot`; SB imports and instantiates the module in page glue on the documented selector. CA describes each interaction in prose and names the host selector, config and data source in its [HTML-comment brief](content.md#recipe-content-essentials) at the insertion point. Only IE implements interactive JS. |
 | Add a theme | Copy an existing `shared/css/themes/<name>.css`, change ONLY the token values, save as `themes/<new>.css`; point one variant's theme `<link>` at it. Never touch `base.css`. |

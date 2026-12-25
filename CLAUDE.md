@@ -41,7 +41,7 @@ Eight agents under `.claude/agents/`. All model `opus`. `TT` owns the board; `br
 |-------|------|-------------|
 | `CA` | Recipe content -- plans, drafts, edits, ships `recipes/**` + `.claude/features/tasks/*/spec.md`; voice + citations | recipe content, draft, outline, edit, voice, source, citation, editorial pass |
 | `SB` | Site scaffold + shared static structure; shared layout HTML, the base CSS, search wiring, CDN deps | scaffold, layout, shared html, css, client-side search, dependency, cdn, css-variables decision |
-| `recipe-site-architect` | Shared-lib + theme-as-a-file site work once the scaffold exists; composes pages from component partials, `base.css` classes and lib `init(root, config)` modules; owns `recipes/<slug>/{shared,variants,content}` | shared lib, base.css, theme, css token, component partial, page glue, data contract, no-js fallback, add section, add theme |
+| `recipe-site-architect` | After scaffolding, composes pages from component partials, `base.css` classes and lib `init(root, config)` modules. Owns `recipes/<slug>/{shared,variants,content}`. Use `recipes/<slug>/index.html` as the entry page and `variants/` for prototypes. | shared lib, base.css, theme, css token, component partial, page glue, data contract, no-js fallback, add section, add theme |
 | `IE` | Builds every interactive element (C4 drill-down, mini-games, sandboxes, visualisers); reusable vanilla-JS snippets | interactive, component, c4, svg, drill-down, mini-game, sandbox, visualiser, slider, playground |
 | `brewpage-platform-expert` | **Read-only adviser** on BP REST/CLI/MCP/action, namespaces, owner-tokens, TTL, SEO/growth; routes edits to write agents | publish-site, namespace, owner-token, password, ttl, brewpage-action, brewpage cli, mcp, anchor cluster, seo |
 | `RE` | CI/CD -- `.github/workflows/*.yml`, tag flow, brewpage-action integration, secret masking, version sync; COOKBOOK recipe-publish to brewpage.app | publish step, tag-triggered publish, owner-token publish, recipe publish pipeline |
@@ -67,18 +67,18 @@ Each `recipes/<slug>/` supplies a self-contained multi-file BP site. Platform li
 
 **Shared-lib + theme-as-a-file model (proven by `recipes/rag-guide/`):** one shared library per recipe site (`shared/css|components|data|js`); a variant/theme is ONE CSS-variables file (`shared/css/themes/<name>.css`) and swapping it is a one-`<link>` reskin -- `base.css` is never forked. `base.css` holds structure + shared component/utility classes and references vars only for color/space/motion; themes supply the values. Lib JS = single-responsibility ES modules under `shared/js/lib/` each exporting `init(rootEl, config) => { destroy() }`; page glue under `shared/js/pages/` wires them onto documented hosts. Inline-SVG diagrams, transform/opacity-only motion gated by IntersectionObserver + `prefers-reduced-motion`, full no-JS degradation. Prose is md-as-source (`content/<lang>/*.md`), hand-ported to static HTML (strategy A). Authoritative spec: `.claude/rules/site-architecture.md`.
 
-**Third-party JS/CSS:** load from a CDN pinned to an **exact `X.Y.Z`**. Forbidden anywhere: `@latest`, `:latest`, `:stable`, `:edge`, `@main`, caret `^x.y`, tilde `~x.y`, any floating tag. No version numbers pinned here yet -- resolve each from its registry before use (procedure: `.claude/rules/versions.md`). Do **not** guess a version. (Precedent: a Scalar `@latest` CDN pin broke a sibling docs site.)
+**Third-party JS/CSS:** load from a CDN at an **exact `X.Y.Z`** verified against its registry before use (`.claude/rules/versions.md`). Never guess a version. Forbidden anywhere: `@latest`, `:latest`, `:stable`, `:edge`, `@main`, caret `^x.y`, tilde `~x.y`, floating or unverified tags, major-only action refs (`@v4`). A Scalar `@latest` CDN pin broke a sibling docs site.
 
 ## 6. Publishing pipeline + release flow
 
-For setup maintenance, run the [local URL and version stamping tests](AGENTS.md) from the repository root. Recipe edits also need checks with and without JavaScript. These checks need no release tag, live publication or owner credentials.
+For setup maintenance, run the [local URL and version stamping tests](AGENTS.md) from the repository root. For recipe edits, also check every affected page with JavaScript enabled and disabled. These checks need no release tag, live publication or owner credentials.
 
 **Pipeline** (`.github/workflows/publish-recipe.yml`):
 - Push an unprefixed `vX.Y.Z` tag -> publish the multi-file site update and create a GitHub Release.
 - Manual `workflow_dispatch` requires an existing `vX.Y.Z` tag in `version` -> republish that tagged snapshot without a GitHub Release.
 - Push to `main` -> update mirrors only. No recipe publication.
 
-Stamp the version from the tag and, for updates, URLs from the descriptor's server `link`. Stage the `.brewpageignore`-filtered static files without a build or `dist/`. Require 1-99 files, < 20 MB total and < 5 MB per file before zipping the staged set. The workflow's file limit is stricter than BP's 300. See [publishing checks](docs/cookbook-architecture.md#5-publishing-pipeline-working----as-built-2026-06-15).
+Stamp the version from the tag and, for updates, URLs from the descriptor's server `link`. Stage the `.brewpageignore`-filtered static files without a build or `dist/`. When recipe files or `.brewpageignore` change, verify that staging includes all required assets. Before zipping, require 1-99 files, < 20 MB total and < 5 MB per file. The workflow's file limit is stricter than BP's 300. See [publishing checks](docs/cookbook-architecture.md#5-publishing-pipeline-working----as-built-2026-06-15).
 
 Use the workflow's exact `brewpage-action` release tag. No floating refs or commit hashes. If an alternative is needed, verify the [CLI](https://github.com/kochetkov-ma/brewpage-cli) supports the required site update. Direct REST with `curl` and a masked token is the last resort.
 
@@ -106,7 +106,7 @@ Auto-loaded from `.claude/rules/`:
 | `tasks.md` | condensed task-board rules (changes only through `tasks.mjs`, claim before the work, close with it) |
 | `privacy.md` | public repo -- no platform abuse-defence/anti-spam/moderation internals; UF-level only; `public/` NS shareable only |
 
-**Disclosure protocol (public repo, hard rule):** Never reveal the algorithms or internal logic of the platform's content analysis / abuse defence at ANY level (every scan, check, or moderation layer -- no exception). Describe such behaviour only in general, user-facing terms: no algorithms, no heuristics, no scoring, no thresholds, no numbers, no internal structure (not even how many layers exist). When unsure, omit. Enforced by `.claude/rules/privacy.md`.
+**Disclosure protocol (public repo, hard rule):** Never reveal platform content analysis or abuse defence algorithms or internal logic at any level, including every scan, check and moderation layer. No exceptions. If needed, use only user-facing terms already published on `https://brewpage.app` and `/llms.txt`. No heuristics, scoring, thresholds, metrics, numbers, internal structure, layer counts or internal document references. When unsure, omit. Enforced by `.claude/rules/privacy.md`.
 
 ## 9. Voice
 

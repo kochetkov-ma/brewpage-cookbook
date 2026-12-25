@@ -1,6 +1,6 @@
 # BrewPage Ecosystem Map
 
-The **cookbook is one module** in the BrewPage ecosystem, not a standalone project. It is an editorial product: a set of interactive recipes published live on the platform. As a module it needs to know only **two external surfaces** -- the **live platform** at [https://brewpage.app](https://brewpage.app) (where recipes are hosted) and the **coordination repo** at [https://github.com/kochetkov-ma/brewpage-openapi](https://github.com/kochetkov-ma/brewpage-openapi) (the OpenAPI contract + master plan that every module consumes). Everything else in the ecosystem is coordinated through that one repo; the cookbook does not depend directly on the clients, CLIs, or extensions listed below.
+The **cookbook is one module** in the BrewPage ecosystem. Its interactive recipes use **two external surfaces**: the **live platform** at [https://brewpage.app](https://brewpage.app) for hosting and the **coordination repo** at [https://github.com/kochetkov-ma/brewpage-openapi](https://github.com/kochetkov-ma/brewpage-openapi) for the shared OpenAPI contract and master plan. The publish workflow directly depends on `brewpage-action`. Other modules are coordinated through the contract repo, with no direct dependencies on the clients, CLIs or extensions listed below.
 
 ## Coordination & contract
 
@@ -65,7 +65,11 @@ The cookbook is an **independent, P1 module** and the ecosystem's **first produc
 cookbook  (independent -- consumes brewpage-action for publish; first production consumer / dogfood)
 ```
 
-**Publish path.** Recipes are plain static HTML with a little vanilla JavaScript. A `vX.Y.Z` tag runs `.github/workflows/publish-recipe.yml`, which stages the static files and publishes a multi-file site to `brewpage.app` through the exact `brewpage-action` pin (`modules/action/`, released). See [Publishing pipeline](cookbook-architecture.md#5-publishing-pipeline-working----as-built-2026-06-15) for URL and version stamping and the publish-scope filter. There is no build step. A push to `main` publishes nothing. The planned `brewpage` CLI (`modules/cli-node/`, P1) is the next option once released. Direct REST against the OpenAPI contract is the last resort.
+**Publish path.** A `vX.Y.Z` tag push runs `.github/workflows/publish-recipe.yml`, which stages plain HTML and vanilla JavaScript without a build, publishes the multi-file site to `brewpage.app` and creates a GitHub Release. Use the workflow's exact `brewpage-action` release tag (`modules/action/`). See [Publishing pipeline](cookbook-architecture.md#5-publishing-pipeline-working----as-built-2026-06-15) for URL and version stamping and filtering.
+
+A push to `main` updates mirrors only. Manual `workflow_dispatch` republishes the existing `vX.Y.Z` tag supplied in `version` without creating a GitHub Release.
+
+The released `brewpage` CLI (`modules/cli-node/`, P1) publishes single files. Verify support for the required site update before using it as a fallback. Direct REST against the OpenAPI contract with `curl` and a masked token is the last resort.
 
 The cookbook depends on **only two external surfaces**:
 1. **The platform** -- [https://brewpage.app](https://brewpage.app) -- the host for every recipe.

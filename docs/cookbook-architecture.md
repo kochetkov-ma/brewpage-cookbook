@@ -14,7 +14,7 @@ It has its own release cadence, independent of the BrewPage REST API contract.
 
 **Target:** roughly **40 recipes** over time, covering AI artifact patterns, agent workflows, content hosting, and MCP integrations. The first recipe is the long-form interactive **RAG Guide** (plan: [`.claude/features/tasks/T-RECIPE-RAG-GUIDE/spec.md`](../.claude/features/tasks/T-RECIPE-RAG-GUIDE/spec.md)), which doubles as the production dogfood for the publish pipeline.
 
-This repository is **one module** in the BrewPage ecosystem. It knows about only two external surfaces: the [brewpage.app](https://brewpage.app) platform (the publish target) and the [`brewpage-openapi`](https://github.com/kochetkov-ma/brewpage-openapi) coordination repo (the REST contract source of truth). All other ecosystem modules are intentionally invisible from here -- link to their public package docs; never wire cross-repo agent calls.
+This repository is **one module** in the BrewPage ecosystem. Its two external surfaces are the [brewpage.app](https://brewpage.app) platform (the publish target) and the [`brewpage-openapi`](https://github.com/kochetkov-ma/brewpage-openapi) coordination repo (the REST contract source of truth). The publish workflow directly uses `brewpage-action`. For other modules, link to public package docs. Never wire cross-repo agent calls.
 
 ---
 
@@ -75,10 +75,8 @@ brewpage-cookbook/
       team.md            -- agent team definition (8 agents)
 ```
 
-Two parallel "plan" surfaces, with distinct scopes:
-
-- **`.claude/features/tasks/<TASK-ID>/spec.md`** -- per-task editorial design specs, one per recipe (goal, scope, milestones, open questions, Definition of Done). Authored by `cookbook-author`, linked from the matching task card. Written before drafting.
-- **`.claude/features/`** -- the operational **task board** (canonical work list across the whole repo); `tasks/<TASK-ID>/spec.md` holds the per-task design specs above. See section 8.
+- **`.claude/features/tasks/<TASK-ID>/spec.md`** -- one editorial design spec per recipe (goal, scope, milestones, open questions, Definition of Done). `cookbook-author` writes it before drafting and links it from the matching task card.
+- **`.claude/features/`** -- the canonical task board for the whole repo (section 8).
 
 ---
 
@@ -162,7 +160,7 @@ The repo folder `recipes/<slug>/` carries more than the live site: manuscript (`
 - **Procedure (what the workflow applies):** stage the filtered set -> assert caps (**count < 100** -- the workflow's own gate, stricter than the platform's 300 --, **total < 20 MB**, **max single < 5 MB**, and **not empty**); fail loudly otherwise -> **zip the staged set** -> hand the `.zip` to the action.
 - **What is excluded** (every depth): `.claude/`, `content/`, `mokups/`, all `*.md`, all `*.py`, `scripts/`, `*.log`, `*.bak`/editor junk, `.gitkeep`, `.brewpageignore`, **`shared/components/`** (authoring-time copy-in partials -- inlined into each page; nothing fetches them at runtime), and design-source `*.svg` whose rasterized counterpart is what the site references (`shared/og/og-rag-guide.svg`; **`favicon.svg` is kept** -- pages reference it).
 - **What is kept** (audited against actual runtime imports/fetches): all `*.html` pages, `shared/css/**`, `shared/js/**`, `shared/data/**`, `shared/og/*.png|ico`, `favicon.*`, `sitemap.xml`. The committed non-secret `.brewpage-site.json` descriptor is not excluded, so it ships too.
-- Check the current staged count and sizes in each run's `staged files=...` output.
+- When recipe files or `.brewpageignore` change, verify that the staged set includes all required assets. Check the count and sizes in each run's `staged files=...` output.
 
 ---
 
@@ -176,7 +174,7 @@ Every publish uses a tagged commit. Even when dispatched from `main`, the workfl
 | **`vX.Y.Z` tag pushed** | Runs `publish-recipe.yml`: site UPDATE via `brewpage-action` (stable link, original expiry) + GitHub Release. |
 | **Manual dispatch with `version: vX.Y.Z`** | Requires an existing release tag. Republishes that snapshot without creating a GitHub Release. Missing, malformed or mismatched tags fail before publication. |
 
-**Tag format:** **unprefixed `vX.Y.Z`** -- `v0.1.0`, `v1.0.0` -- matching the rest of the BrewPage ecosystem. The workflow consumes `github.ref_name` and creates **no** tags/commits itself.
+**Tag format:** **unprefixed `vX.Y.Z`** (`v0.1.0`, `v1.0.0`), matching the BrewPage ecosystem. Tag pushes use `github.ref_name`. Manual dispatch uses the existing tag supplied in `version`. The workflow creates **no** tags or commits.
 
 **Local tag flow (human/manager, outside CI):** discover tags and select the version, then use one fail-fast chain for staging, commit, push, annotated tag creation on that commit and tag push. Never tag the previous commit before staging the release changes.
 

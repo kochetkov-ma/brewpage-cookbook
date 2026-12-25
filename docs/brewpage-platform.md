@@ -71,7 +71,9 @@ Limits: section 4. The cheat sheet, examples and mistakes to avoid live in `http
 
 ### OLD and NEW delivery compatibility
 
-OLD publications have no `routingCohort=new-v1` metadata and retain their historical links, rendering and access behavior. The existing RAG Guide descriptor and its apex canonical/OG/sitemap URLs remain unchanged; compatibility work does not migrate or republish it.
+OLD publications have no `routingCohort=new-v1` metadata and retain their historical links, rendering and access behavior. Preserve their apex canonical/OG URLs and sitemaps.
+
+The live RAG Guide uses `https://zxlmo54kzt.brewpage.app/`. Preserve the descriptor's server `link` and ID. Compatibility work does not migrate or republish sites.
 
 NEW creation supports `X-Delivery-Mode: path|subdomain`. Sites and non-public publications require `subdomain`; explicit `path` is rejected. Public non-sites default to `path` and may choose `subdomain`, independently of password protection. Ordinary PUT preserves hosting; OLD publications cannot switch modes.
 
@@ -121,7 +123,7 @@ Page data rows: [S4 "Page data", "Limits and environments"]. Site bundle file co
 
 **TTL (retention).** `ttl` (days) applies to html, markdown, json, kv, files, and sites. Default `15`, normal requested range `1..30`, subject to owner-specific effective limits. Site PUT retains the original expiry; separately eligible automatic extension may change it. Treat the returned `expiresAt` as authoritative. Expired resources become unavailable and are removed by cleanup. The `ttl` query also accepts a suffixed form such as `30d` or `30 days`. [S2 TTL contract]
 
-**Recipe sizing implication:** a built multi-file recipe must fit **20 MB total / 300 files / 5 MB per file (video 20 MB)**. Keep heavy media (video/large images) as separate `/api/files` uploads referenced by URL rather than bundled, since the site bundle ceiling is the binding constraint.
+**Recipe sizing:** BrewPage allows **20 MB total / 300 files / 5 MB per file (video 20 MB)**. The cookbook's [staging checks](cookbook-architecture.md#5-publishing-pipeline-working----as-built-2026-06-15) require 1-99 filtered files, < 20 MB total and < 5 MB per file before zipping. Upload heavy media (video/large images) separately via `/api/files` and reference it by URL to stay within the bundle limits.
 
 ---
 
