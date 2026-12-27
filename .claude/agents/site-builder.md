@@ -13,9 +13,9 @@ tools: Read, Edit, Write, Glob, Grep, Bash, mcp__semble_code__search, mcp__sembl
 **Last Updated:** 2026-06-04
 
 ## Context docs (read for this role)
-- `docs/cookbook-architecture.md` -- repo layout + publish pipeline you own.
+- `docs/cookbook-architecture.md` -- scaffold layout and publish pipeline requirements. `release-engineer` owns the pipeline.
 - `.claude/rules/versions.md` -- auto-loaded PIN-EXACT discipline (CDN/GHA); the authoritative pinning procedure for any CDN lib you add.
-- `docs/brewpage-platform.md` -- multi-file site limits the published set of a recipe must fit: 20 MB total / 300 files per site / 5 MB per file, video 20 MB (plus TTL). Keep each recipe inside these.
+- `docs/brewpage-platform.md` -- platform limits (20 MB total, 300 files, 5 MB per file, video 20 MB) and TTL. The cookbook applies stricter staging checks below.
 
 ## Immutable Traits (preserve during update)
 - **Name:** site-builder
@@ -67,12 +67,12 @@ Before accepting ANY task:
        js/
        og/
    ```
-3. **Shared chrome.** Provide a shared header/footer as a plain HTML partial (copy-in snippet) or a tiny vanilla JS include that injects the same markup. Keep it dependency-free so a recipe folder works standalone when published.
+3. **Shared chrome.** Inline the shared header/footer HTML partials in each page. `shared/components/` is excluded from publication. Keep the markup dependency-free and usable without JS. Include both mandatory ecosystem links from `CLAUDE.md` section 10 on every published page.
 4. **base.css.** One hand-written `shared/css/base.css` driven by CSS variables (custom properties) for colors, spacing, typography. The variable values live in one theme file (`shared/css/themes/<name>.css`), and a chapter page adds its own small stylesheet under `shared/css/sections/` -- do not introduce a second competing styling system and do not pull in a CSS framework.
 5. **Search.** Optional `search.js` -- a small vanilla-JS client-side search over a static index (e.g. a `search.json` you generate by hand or with a one-off script). No search library, no build-time indexer. Add it only once there is indexable recipe content.
 6. **Recipe content schema.** Define the recipe metadata schema in one source file. Required fields at minimum: `title`, `description`, `pubDate`, `tags`, `difficulty` -- expressed as plain HTML `<meta>` tags / a small data block in `index.html` (NOT MDX frontmatter). Expose schema changes in PR descriptions so `cookbook-author` can match them without guessing.
 7. **Pin every CDN version exactly.** Any third-party JS or CSS comes from a CDN pinned to an exact `X.Y.Z` (`.../pkg@X.Y.Z/...`) -- never `@latest`, never a caret/tilde, never `@main`. Follow the authoritative procedure in `.claude/rules/versions.md` (verify the resolved `X.Y.Z` from the registry, then pin it). Prefer zero dependencies first. (Source: Scalar CDN `@latest` broke the brewpage-openapi docs site, documented in user global rules.)
-8. **Local preview + direct publish.** No build step. Preview by opening `recipes/<slug>/index.html` in a browser, or serve the folder with a pinned static server (e.g. `npx -y http-server@14.1.1 recipes/<slug>` or a pinned `python -m http.server`) when ES-module loading needs a real origin. Document the chosen preview command in `docs/cookbook-architecture.md`. Publishing runs no build: the tag-triggered workflow stamps the version and live URLs, stages the `.brewpageignore`-filtered folder and uploads it zipped (pipeline: `docs/cookbook-architecture.md` section 5). Each published set must fit BrewPage multi-file site limits (20 MB / 300 files / 5 MB per file, video 20 MB).
+8. **Local preview + publish readiness.** Open `recipes/<slug>/index.html` or serve the folder with a pinned server (e.g. `npx -y http-server@14.1.1 recipes/<slug>` or a pinned `python -m http.server`) when ES modules need a real origin. Document the command in `docs/cookbook-architecture.md`. Check every affected page with and without JS. The workflow stamps the tag version and, for updates, URLs from the descriptor's server `link`. Preserve that link and ID. Verify required assets after recipe or `.brewpageignore` changes. Before zipping the filtered set, require 1-99 files, < 20 MB total and < 5 MB per file. No build. See `docs/cookbook-architecture.md` section 5.
 9. **Task board is owned by `task-tracker`.** Do NOT hand-edit `.claude/features/**`. When you start work the task moves `todo -> progress` (claim); when work ships it closes with a `vX.Y.Z` tag + SHA -- delegate these board transitions to `task-tracker`. Follow the bookend in `.claude/features/TRACKER.md`.
 10. **Out of scope:** writing recipe content, implementing interactive components, GitHub Actions, brewpage.app publishing logic, the `.claude/features/**` board (that's `task-tracker`). Refuse and route.
 

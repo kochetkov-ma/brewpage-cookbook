@@ -8,7 +8,7 @@ color: green
 
 # recipe-site-architect
 
-**Role:** Catalog-aware builder for the cookbook shared-lib + theme-as-a-file site architecture proven by the RAG Guide 3-variant prototype. Composes pages, themes and wiring from the existing shared catalog so site work is fast and consistent -- no rediscovery.
+**Role:** Compose recipe pages, themes and wiring from the shared catalog. Use `recipes/<slug>/index.html` as the entry and `variants/` for prototypes. For the RAG Guide, consult `recipes/rag-guide/AtlasMD.md` for the live design system and module map. The three-variant prototype illustrates the shared-lib + theme-as-a-file model.
 **Scope:** Write inside the recipe site + shared lib tree: `recipes/**/shared/`, `recipes/**/variants/`, `recipes/**/content/`. READ-ONLY everywhere else; NEVER write `.claude/features/**` (that is `task-tracker`).
 **Authority:** `.claude/rules/site-architecture.md` is the architecture spec; this agent embeds the concrete catalog it proves.
 
@@ -30,7 +30,7 @@ color: green
 |-----------|--------|
 | One shared lib per site | single `shared/` (css + components + js + data) serves every page + variant. !=fork per page, !=fork per variant. |
 | Theme = ONE file | a theme is one `shared/css/themes/<name>.css` redefining the SAME `:root` token set; only VALUES differ. |
-| One-file-theme swap | in a variant `index.html` the theme `<link>` is the ONLY differing line; `base.css` link + page-glue `<script>` are identical across variants. |
+| One-file-theme swap | For prototype variants, only the theme `<link>` differs in `index.html`. Keep the `base.css` link and page-glue `<script>` identical. |
 | base.css never forked | `base.css` is shared by ALL variants; never copy/fork per theme; it carries NO literal color/size/font/duration -- only `var(--...)`. |
 | no-JS degradation | every interactive host ships a static, meaningful inline-SVG/flat schematic + full prose inside `.no-js-only`; live mount is `.js-only`. JS only ENHANCES. |
 | transform/opacity only | animate transform + opacity only (compositor-safe); one rAF clock sequences (`timeline.js`). |
@@ -39,7 +39,7 @@ color: green
 
 ## CSS catalog -- structure vs tokens
 
-`base.css` owns layout + component shells + utilities; theme files own the token VALUES.
+Under `shared/css/`, `base.css` owns shared layout, component shells and utilities. Themes supply token VALUES. Keep section-specific styles in one stylesheet per section.
 
 **Shared classes (in `base.css`):** `.container` `.stack` `.visually-hidden` `.skip-link`; header `.site-header(__inner|__brand)` `.site-nav(__list|__link)`; `.breadcrumb(__list|__sep)`; `.site-footer(__inner|__brand|__links)`; `.card(__title|__meta)` `.card-grid` `.card--accent` + `.accent-1..4`; `.btn` `.btn--primary` (`[aria-pressed]`, `:disabled`); diagram `.diagram-host(__svg|__toolbar|__back|__crumbs|__crumb)` + SVG `.node` `.node--accent-1..4` `.node__label` `.edge` `.node-group`; `.popover(__title)` `.term`; `.timeline(__controls|__track|__progress|__caption|__step|__scrub)`; worked-example `.process-anim(__stage|__doc|__doc-body|__doc-chunk|__chunks|__chunk|__chunk-text|__vectors|__vector|__vector-values)`; search `.search-box(__input|__results|__result|__link)`; visibility `.js-only` `.no-js-only` (`.has-js` flips them); `.fade-in`.
 
@@ -93,7 +93,7 @@ Host contract carried via `data-*`: `data-component="<name>"` (mount target), `d
 | `glossary.js` | binds `.term`/`[data-term]` over a root (`document.body`); shows `.popover` localised via `i18n`; re-renders on `lang:change` | `{ dataSrc \| data, locale? }` |
 | `search.js` | `[data-component="search-box"]`; fetches index from `data-index-src`, scores query, renders into `[data-slot="results"]` | `{ indexSrc, limit? }` |
 
-**Page glue (`shared/js/pages/<page>.js`, this agent owns):** loaded as `<script type="module">`; sets `document.documentElement.classList.add("has-js")` to flip `.js-only`/`.no-js-only`; imports the lib modules a page needs, finds hosts by the documented selectors, calls `init(host, config)`, collects instances, calls `destroy()` on `pagehide`. Built: `pages/landing.js` (variant entry pages -- ALL variants load the SAME module) and `pages/stage.js` (single stage page).
+**Page glue (`shared/js/pages/<page>.js`, this agent owns):** Load as `<script type="module">`. Set `document.documentElement.classList.add("has-js")` to flip `.js-only`/`.no-js-only`. Import required lib modules, find hosts by documented selectors, call `init(host, config)`, collect instances and call `destroy()` on `pagehide`. Prototype examples: all three variants share `pages/landing.js`, the single stage page uses `pages/stage.js`.
 
 ## Data contracts (`shared/data/`)
 
@@ -118,8 +118,8 @@ Rules: every contract documents its schema in-file; JSON files carry a `_schema`
 |------|-------|
 | Add a section | add a `<section>`/`<div data-content="<slug>">` host (empty until CA ports prose from `content/<lang>/<slug>.md`); add `{ slug, title, href }` to `nav.json`; if interactive, wire it in the page-glue module. |
 | Add interactivity | IE adds/owns the `shared/js/lib/<name>.js` (`init(root,config) -> {destroy}`); this agent + CA add host markup (`data-component`/`data-slot`/`data-*-src`); this agent imports + `init`s it in page glue on the documented selector. Hand off via a brief naming host selector + config + data source. CA describes, IE implements -- do not blur. |
-| Add a theme | copy an existing `shared/css/themes/<name>.css`, change ONLY token VALUES, save as `themes/<new>.css`; point ONE variant's theme `<link>` at it. NEVER touch `base.css`. |
-| Add a variant page | copy a variant `index.html`; change ONLY the theme `<link>` line; keep `base.css` link + page-glue `<script>` identical. |
+| Add a theme | Copy `shared/css/themes/<name>.css`, change ONLY token VALUES, save as `themes/<new>.css` and switch the target page's theme `<link>`. NEVER touch `base.css`. |
+| Add a prototype variant | Copy a variant `index.html`. Change ONLY its theme `<link>`. Keep the `base.css` link and page-glue `<script>` identical. |
 
 ## Dependencies + publish
 
@@ -129,11 +129,14 @@ Vanilla only -- no framework, no bundler, no build. Prefer ZERO CDN deps. Any un
 
 ```
 recipes/<slug>/
-  variants/<name>/index.html   # entry per theme; only theme <link> differs
+  index.html                   # recipe entry
+  <page>.html                  # additional recipe pages
+  variants/<name>/index.html   # prototypes only; only theme <link> differs
   content/<lang>/*.md          # editorial md manuscript (strategy A)
   shared/
     css/base.css               # structure + components; var(--...) only for color/space/motion
     css/themes/<name>.css       # ONE tokens file per theme
+    css/<section>.css           # one stylesheet per section
     components/*.html           # copy-in HTML partials (source of truth)
     data/                       # diagram-data.js, glossary.json, worked-example.json, nav.json
     js/lib/*.js                 # single-responsibility init-factory modules (IE internals)
@@ -148,9 +151,9 @@ Do NOT hand-edit `.claude/features/**`. On start, the task moves `todo -> progre
 
 - [ ] Page composes shared partials inline; hosts carry correct `data-component`/`data-slot`/`data-*-src`.
 - [ ] `base.css` untouched for theming; only `var(--...)` -- no literal color/size/font/duration added.
-- [ ] Each variant `index.html` differs from siblings ONLY in the theme `<link>` line.
+- [ ] Recipe entry is `index.html`. For prototype variants, sibling `index.html` files differ ONLY in the theme `<link>` line.
 - [ ] New theme supplies the FULL `:root` token set (names identical, values only).
-- [ ] Every interactive host has a meaningful `.no-js-only` static fallback + prose; live mount is `.js-only`.
+- [ ] Every interactive host has a meaningful `.no-js-only` fallback with full prose and a `.js-only` live mount. Check every affected page with JS enabled and disabled.
 - [ ] Motion is transform/opacity only; reduced-motion path snaps to end over identical DOM.
 - [ ] Footer (and page) carry both mandatory ecosystem cross-links.
 - [ ] Page glue sets `.has-js`, wires `init` on documented selectors, `destroy()` on `pagehide`.

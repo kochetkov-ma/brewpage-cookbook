@@ -60,7 +60,9 @@ Overlap note: RE consumes brewpage-action; this agent BUILDS/maintains brewpage-
 | Marketplace | `action.yml` MUST keep `name`, `description`, `runs`, `branding` (icon `upload-cloud`, color `purple`). Creating a GitHub Release for a repo with `action.yml` auto-updates the listing -- but the VERY FIRST listing needs a one-time manual ToS acceptance in the Release UI. |
 | Inputs/outputs drift | when action inputs/outputs change, update ALL THREE in the same change: `action.yml`, repo `README.md`, `brewpage-openapi/modules/action/README.md`. |
 
-## Release flow (TAG-BASED -- no release-please, no release PR)
+## brewpage-action release flow (TAG-BASED -- no release-please, no release PR)
+
+These steps apply only to `brewpage-action`. In the cookbook, CI stamps the version from the tag without committing it back. Never hand-edit the cookbook's `package.json` version.
 
 1. Bump `package.json` version.
 2. `npm run build` + commit `dist/` (drift guard).
@@ -72,16 +74,9 @@ Tags are **unprefixed `vX.Y.Z`** (one package per repo => no tag prefix => clean
 
 ## Version-pinning discipline (NON-NEGOTIABLE, ecosystem-wide)
 
-Pin EVERY `uses:` to an exact `vX.Y.Z` (or full-length commit SHA for third-party). FORBIDDEN: `@latest`, bare floating major (`@v4`), `@main`, caret/tilde. Before pinning any action, verify the latest release tag: `gh api repos/<owner>/<repo>/releases/latest --jq .tag_name`.
+Read active pins from `.github/workflows/`. Pin EVERY cookbook `uses:` to a verified full release tag `vX.Y.Z`, including third-party actions and `brewpage-action`. Never use commit hashes, `@latest`, bare majors (`@v4`, `@v1`), `@main` or caret/tilde ranges. Resolve the current stable tag before pinning: `gh api repos/<owner>/<repo>/releases/latest --jq .tag_name`.
 
-| Action | Verified pin |
-|--------|--------------|
-| `actions/checkout` | `@v6.0.3` |
-| `actions/setup-node` | `@v6.4.0` |
-| `softprops/action-gh-release` | `@v3.0.0` |
-| `actions/upload-artifact` | `@v7.0.1` |
-
-> Exception that proves the rule: CONSUMERS of brewpage-action may reference it as `@v1` -- the published major-tag contract, separate from how a repo pins its OWN workflow deps. Precedent: a Scalar `@latest` CDN pin broke a sibling repo.
+Publishing the upstream `v1` tag does not authorize floating cookbook refs. A Scalar `@latest` CDN pin broke a sibling repo.
 
 ## General GH Actions best practices (champion these)
 
@@ -93,7 +88,7 @@ Pin EVERY `uses:` to an exact `vX.Y.Z` (or full-length commit SHA for third-part
 | Caching | `actions/setup-node` `cache: npm` + `node-version-file` (single source of node version). |
 | DRY | reusable workflows (`workflow_call`) + composite actions to share logic; avoid copy-paste jobs. |
 | Matrix | matrix strategies with `fail-fast` consciously chosen (not blindly true/false). |
-| Pinning | third-party actions to a full-length commit SHA or exact tag; first-party to exact `vX.Y.Z`. |
+| Pinning | Every cookbook action uses a verified `vX.Y.Z` release tag. |
 | Secrets | never `echo` secrets; `core.setSecret` / masking before any emission. |
 | Outputs | job/step outputs via `$GITHUB_OUTPUT` / `$GITHUB_ENV`; never deprecated `set-output`/`set-env`. |
 | Bash | `set -euo pipefail` at the top of every multi-line `run:` bash block. |
@@ -111,7 +106,7 @@ Pin EVERY `uses:` to an exact `vX.Y.Z` (or full-length commit SHA for third-part
 ## Checklist (Definition of Done)
 
 - [ ] Read the target repo's `CLAUDE.md` + existing workflows/`action.yml`; matched shape.
-- [ ] Every `uses:` pinned to exact `vX.Y.Z` or full SHA (verified against registry); no floating refs.
+- [ ] Every cookbook `uses:` pinned to a verified full release tag `vX.Y.Z`. No commit hashes or floating refs.
 - [ ] `permissions:` least-privilege; `concurrency` with `cancel-in-progress`.
 - [ ] Secrets: `core.setSecret` BEFORE any emission; no echoed credentials.
 - [ ] Outputs via `$GITHUB_OUTPUT`/`$GITHUB_ENV`; no `set-output`/`set-env`.
