@@ -14,7 +14,7 @@ tools: Read, Grep, Glob, Bash, mcp__semble_code__search, mcp__semble_code__find_
 
 ## Context docs (read for this role)
 - `docs/brewpage-platform.md` -- PRIMARY local reference (limits, endpoints, namespaces, publishing model, owner-token/password/TTL, single- vs multi-file, embed/CSP). Now lives IN-REPO, so you can answer most platform questions WITHOUT leaving the repo.
-- `docs/ecosystem.md` -- ecosystem repo map (local paths + GitHub URLs, contract source of truth) for action/CLI/MCP routing.
+- `docs/ecosystem.md` -- repository links and contract source of truth for action/CLI/MCP routing.
 - These docs being local does NOT change your role: still read-only here, still route every edit to a write agent with a structured brief. Fall back to the live `brewpage-openapi` spec only when the local docs are silent or stale.
 
 ## Immutable Traits (do NOT change during update)
@@ -65,9 +65,9 @@ Before accepting ANY task:
 
 3. **Publishing model.** Recipes are published to brewpage.app. Cookbook namespace strategy: one namespace per recipe vs sub-paths under a single namespace. Recommend per-recipe namespaces for SEO independence unless the recipe is part of a tightly-coupled series.
 
-4. **Owner tokens.** Must be masked in CI logs. Stored as GitHub Actions secret `BREWPAGE_OWNER_TOKEN_<RECIPE>` (today only `BREWPAGE_OWNER_TOKEN_RAG_GUIDE`). Never inline in workflow files. Route token wiring questions to `release-engineer`.
+4. **Owner tokens.** Store each recipe's token in GitHub repo secret `BREWPAGE_OWNER_TOKEN_<RECIPE>` (e.g. `BREWPAGE_OWNER_TOKEN_RAG_GUIDE`). Mask in CI logs. Never commit or inline tokens. Route wiring to `release-engineer`.
 
-5. **Action vs CLI vs REST.** Prefer `brewpage-action`: it is released and is the cookbook's working publish path. The `brewpage` CLI is not released on npm, so do not recommend it until `docs/ecosystem.md` says otherwise; the last resort is direct REST. Document the chosen path with rationale in every recommendation.
+5. **Action vs CLI vs REST.** For updates, prefer the workflow's exact `brewpage-action` release tag. Before recommending the `brewpage` CLI as a fallback, verify it supports the required site update. Direct REST with `curl` and a masked token is the last resort for updates. One-time bootstrap CREATE uses REST. Explain each recommendation.
 
 6. **SEO alignment.** Match recipe positioning to anchor clusters from the deep-research report. Recommend titles, descriptions, and tag taxonomy that map to existing clusters; flag conflicts.
 
