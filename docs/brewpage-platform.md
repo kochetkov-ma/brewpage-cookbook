@@ -111,7 +111,7 @@ Ground-truth limits (verbatim from platform CLAUDE.md `## Limits` table). [S1 §
 | KV value | 1 MB, 1000 keys/store, TTL def 15d / max 30d |
 | JSON doc | 1 MB, 10 000 docs/NS, TTL def 15d / max 30d |
 | Page data: entry | 16 KB by default (up to 64 KB); JSON text and numbers |
-| Page data: per visitor | 50 entries and 32 KB by default (up to 200 entries and 1 MB) |
+| Page data: per visitor | 50 entries and 64 KB by default (up to 200 entries and 1 MB) |
 | Page data: per page | 1 MB and 5,000 entries; 10 MB and 20,000 entries for a page in a profile; lives as long as the page |
 | File | 5 MB (video 20 MB, audio 5 MB), 1000 files/NS, TTL def 15d / max 30d |
 | Site bundle | 20 MB total, 300 files/site, 5 MB per file (video 20 MB), TTL def 15d / max 30d |
