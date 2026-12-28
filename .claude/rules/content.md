@@ -1,5 +1,7 @@
 ---
 paths: ["**/*"]
+last_updated: "2026-12-22"
+update_every: 7d
 ---
 
 [DICT: DoD=definition of done, IE=interactive-engineer agent, CA=cookbook-author agent]

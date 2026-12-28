@@ -1,3 +1,9 @@
+---
+last_updated: "2026-12-25"
+update_every: 14d
+update_compress: standard
+---
+
 # Cookbook Architecture & Pipeline
 
 The architecture, build stack, recipe lifecycle, publishing pipeline, and release flow for the **BrewPage Cookbook**. Engineering reference; for writing voice and the per-recipe Definition of Done, see [`docs/recipe-authoring.md`](./recipe-authoring.md).

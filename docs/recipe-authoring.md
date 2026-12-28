@@ -1,3 +1,9 @@
+---
+last_updated: "2026-12-25"
+update_every: 14d
+update_compress: standard
+---
+
 # How to Author a Recipe
 
 Working guide for writing a **BrewPage Cookbook** recipe. Read before drafting.

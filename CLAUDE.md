@@ -1,3 +1,8 @@
+---
+last_updated: "2026-12-25"
+update_every: 10d
+---
+
 # CLAUDE.md
 
 [DICT: BP=BrewPage, CA=cookbook-author, IE=interactive-engineer, RE=release-engineer, SB=site-builder, TT=task-tracker, GAE=github-actions-engineer]
@@ -122,3 +127,5 @@ Hard rule from `ECOSYSTEM-PLAN.md` (coordination repo): **every `README`, every 
 A page missing either link is not done.
 
 After every finished large task run `/memory-sync`.
+
+Before you create or edit an agent, skill, rule, another instruction file or a file with `update_every`, read `.claude/freshness.md` once per session and follow it.

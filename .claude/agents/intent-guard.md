@@ -6,8 +6,8 @@ tools: Read, Bash, mcp__semble_code__search, mcp__semble_code__find_related
 color: cyan
 maxTurns: 20
 doc_type: llm
-version: "8.1.1"
-content_version: "8.1.1"
+version: "8.6.0"
+content_version: "8.5.1"
 generated_by: "brewcode:superreview-setup"
 last_updated: "2026-12-22"
 ---
@@ -121,4 +121,4 @@ Sources: T1 <label|none> / T2 <label|none> / T3 <label|none> / T4 <label|none> /
 
 If the evidence does not fit, or the answer is called too long, answer once more with the same three parts, shorter, and say what is left out. You have no write tool: never name a report file you did not see.
 
-<!-- generated_by: brewcode:superreview-setup - source: references/intent-guard.md.template - version 8.1.1 - content_version 8.1.1 - last_updated 2026-12-22 -->
+<!-- generated_by: brewcode:superreview-setup - source: references/intent-guard.md.template - version 8.6.0 - content_version 8.5.1 - last_updated 2026-12-22 -->

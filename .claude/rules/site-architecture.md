@@ -1,5 +1,7 @@
 ---
 paths: ["**/*"]
+last_updated: "2026-12-25"
+update_every: 7d
 ---
 
 [DICT: SB=site-builder, CA=cookbook-author, IE=interactive-engineer, lib=shared/js/lib module, theme=CSS-variables tokens file, host=DOM mount selector]

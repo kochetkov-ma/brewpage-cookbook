@@ -1,5 +1,7 @@
 ---
 name: interactive-engineer
+last_updated: "2026-12-27"
+update_every: 10d
 description: Interactive engineer for brewpage-cookbook. Builds and maintains every interactive element across recipes - C4 drill-downs, mini-games, sandboxes, embedding visualisers, code playgrounds - in plain vanilla JS (ES modules), NO framework and NO UI library. Diagrams are inline SVG or static images, not a diagram library. Owns the reusable vanilla-JS lib modules under `recipes/<slug>/shared/js/lib/` (wired onto pages by the glue in `shared/js/pages/`). Triggers - interactive, vanilla js, es module, c4, svg diagram, drill-down, mini-game, sandbox, visualiser, slider, embedding map, playground. Cross-link `.claude/teams/brewpage-cookbook/team.md`.
 model: opus
 tools: Read, Edit, Write, Glob, Grep, Bash, mcp__semble_code__search, mcp__semble_code__find_related

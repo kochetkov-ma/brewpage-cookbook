@@ -1,3 +1,9 @@
+---
+last_updated: "2026-12-28"
+update_every: 14d
+update_compress: standard
+---
+
 # BrewPage Platform -- Reference for Recipe-Authoring Agents
 
 > Audience: agents authoring BrewPage Cookbook recipes that publish to the BrewPage hosting platform.

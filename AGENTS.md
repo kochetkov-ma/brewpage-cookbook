@@ -1,3 +1,8 @@
+---
+last_updated: "2026-12-27"
+update_every: 10d
+---
+
 # BrewPage Cookbook
 
 Start with [the shared project guide](CLAUDE.md). Use its topic index to load only the relevant [rules](.claude/rules/) and [documentation](docs/). Recipes are static HTML, CSS and JavaScript with no build step.

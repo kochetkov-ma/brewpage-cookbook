@@ -1,5 +1,7 @@
 ---
 paths: ["**/*"]
+last_updated: "2026-12-14"
+update_every: 7d
 ---
 
 [DICT: GHA=GitHub Actions, BA=brewpage-action, REG=registry]

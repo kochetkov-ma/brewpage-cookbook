@@ -1,3 +1,9 @@
+---
+last_updated: "2026-12-22"
+update_every: 14d
+update_compress: standard
+---
+
 # AtlasMD -- canonical design system for the RAG Guide (AS-BUILT)
 
 Single source of truth for the RAG Guide design + component system. Tokens + component catalog + interactions + lib map in one file, matched to the shipped site (`recipes/rag-guide/`). Atlas-only (one theme `atlas`). ASCII punctuation only, English. No smart quotes, no em-dash, three-dot `...`.
