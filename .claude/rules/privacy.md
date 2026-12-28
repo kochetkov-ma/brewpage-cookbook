@@ -1,5 +1,7 @@
 ---
 paths: ["**/*"]
+last_updated: "2026-12-22"
+update_every: 7d
 ---
 
 [DICT: BP=BrewPage, NS=namespace, UF=user-facing]

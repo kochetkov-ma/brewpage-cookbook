@@ -1,5 +1,7 @@
 ---
 paths: ["**/*"]
+last_updated: "2026-12-22"
+update_every: 7d
 ---
 
 # Versions -- pinning discipline (highest-priority rule)

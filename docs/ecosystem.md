@@ -1,3 +1,9 @@
+---
+last_updated: "2026-12-25"
+update_every: 14d
+update_compress: standard
+---
+
 # BrewPage Ecosystem Map
 
 The **cookbook is one module** in the BrewPage ecosystem. Its interactive recipes use **two external surfaces**: the **live platform** at [https://brewpage.app](https://brewpage.app) for hosting and the **coordination repo** at [https://github.com/kochetkov-ma/brewpage-openapi](https://github.com/kochetkov-ma/brewpage-openapi) for the shared OpenAPI contract and master plan. The publish workflow directly depends on `brewpage-action`. Other modules are coordinated through the contract repo, with no direct dependencies on the clients, CLIs or extensions listed below.
