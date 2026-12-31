@@ -36,7 +36,9 @@ About **90% of a recipe is plain HTML**. Add vanilla JavaScript only for interac
 | Diagrams | **Inline SVG or static images** | Drill-down diagrams drawn by hand or exported once; no diagram build step |
 | Client-side search | **Tiny vanilla JS over a small JSON index** | In-browser full-text search across a recipe; no server round-trip, no search build |
 
-No MDX, no TypeScript-strict requirement. The root `package.json` is metadata only (name, version, links -- no dependencies, no scripts), so there is nothing to install at scaffold time beyond writing the shared layout HTML and the CSS.
+No MDX or TypeScript-strict requirement. The root `package.json` contains only metadata (name, version, links), with no dependencies or scripts. Write the shared HTML layout and CSS without installing packages.
+
+For local preview, open `recipes/<slug>/index.html`. If ES modules need an HTTP origin, serve the folder with a pinned server, e.g. `npx -y http-server@14.1.1 recipes/<slug>`. Check every affected page with JavaScript enabled and disabled.
 
 ### Version pinning discipline
 
@@ -100,9 +102,9 @@ PLAN                          AUTHOR                       PUBLISH
 1. **Plan** -- write `.claude/features/tasks/<TASK-ID>/spec.md`: goal, audience, scope, interactivity targets, milestones, open questions, Definition of Done.
 2. **Author** -- write static files in `recipes/<slug>/`: `index.html`, any further `.html` pages, shared CSS, vanilla-JS modules for interactivity, and inline SVG or image assets. No intermediate build format or compilation is required.
 3. **Publish** -- stamp the version and, for updates, the URLs. Stage the filtered files, check the limits and publish the ZIP as a BrewPage multi-file site (section 5).
-4. **Mark SHIPPED** -- once live, mark `.claude/features/tasks/<TASK-ID>/spec.md` `SHIPPED`, update the `README.md` recipe index and `recipes/index.json`, and pin the live URL.
+4. **Mark SHIPPED** -- once live, mark `.claude/features/tasks/<TASK-ID>/spec.md` `SHIPPED` and pin the server-returned `link` in both `README.md` and `recipes/index.json`.
 
-**Drift checklist on ship:** verify the static folder, both index entries, the CI publish step if the recipe gets its own URL or secret, and the plan's `SHIPPED` status.
+**Drift checklist on ship:** verify the static folder, both index entries and the plan's `SHIPPED` status. Check the CI publish step if the recipe gets its own URL or secret.
 
 ---
 
@@ -179,6 +181,8 @@ Every publish uses a tagged commit. Even when dispatched from `main`, the workfl
 | **Push to `main`, including a merged PR** | Lands content and updates mirrors only. No recipe publish or tag. |
 | **`vX.Y.Z` tag pushed** | Runs `publish-recipe.yml`: site UPDATE via `brewpage-action` (stable link, original expiry) + GitHub Release. |
 | **Manual dispatch with `version: vX.Y.Z`** | Requires an existing release tag. Republishes that snapshot without creating a GitHub Release. Missing, malformed or mismatched tags fail before publication. |
+
+After committing CI or site changes, verify the expected trigger and successful workflow run when applicable. A mirror update on `main` does not confirm publication. Never report a release as shipped until its publish run succeeds.
 
 **Tag format:** **unprefixed `vX.Y.Z`** (`v0.1.0`, `v1.0.0`), matching the BrewPage ecosystem. Tag pushes use `github.ref_name`. Manual dispatch uses the existing tag supplied in `version`. The workflow creates **no** tags or commits.
 

@@ -36,7 +36,7 @@ Per-recipe editorial plans live as per-task design specs in `.claude/features/ta
 - **FIRST sub-task -> claim:** `node .claude/features/tasks.mjs set <TASK-ID> --status progress --owner '<name>'`.
 - **LAST sub-task -> close:** `set <TASK-ID> --status closed --done <S1,S2> --note '<result>'` in the same commit as the work; after a release the note names the **unprefixed `vX.Y.Z` tag + commit SHA**. Reconcile `STATUS.md`.
 
-**Never hand-edit `.claude/features/**`** -- delegate every board transition to `TT` agent. Full procedure: `.claude/features/TRACKER.md`.
+`CA` writes `.claude/features/tasks/<TASK-ID>/spec.md`. **Never hand-edit other files under `.claude/features/`.** Delegate every board transition to `TT` per `.claude/features/TRACKER.md`.
 
 ## 4. Agent index
 
@@ -85,7 +85,9 @@ For setup maintenance, run the [local URL and version stamping tests](AGENTS.md)
 
 Stamp the version from the tag and, for updates, URLs from the descriptor's server `link`. Stage the `.brewpageignore`-filtered static files without a build or `dist/`. When recipe files or `.brewpageignore` change, verify that staging includes all required assets. Before zipping, require 1-99 files, < 20 MB total and < 5 MB per file. The workflow's file limit is stricter than BP's 300. See [publishing checks](docs/cookbook-architecture.md#5-publishing-pipeline-working----as-built-2026-06-15).
 
-Use the workflow's exact `brewpage-action` release tag. No floating refs or commit hashes. If an alternative is needed, verify the [CLI](https://github.com/kochetkov-ma/brewpage-cli) supports the required site update. Direct REST with `curl` and a masked token is the last resort.
+**One-time bootstrap CREATE:** use direct REST.
+
+**Updates:** use the workflow's exact `brewpage-action` release tag. No floating refs or commit hashes. Before falling back to the [CLI](https://github.com/kochetkov-ma/brewpage-cli), verify it supports the required site update. Direct REST with `curl` and a masked token is the last resort for updates.
 
 **User-Agent:** every request to brewpage.app sends User-Agent `<client>/<version>` (workflow fetch: `brewpage-cookbook/<package.json version> (+https://brewpage.app)`; the action sends its own).
 
@@ -115,7 +117,9 @@ Auto-loaded from `.claude/rules/`:
 
 ## 9. Voice
 
-Recipes are **interactive teaching artifacts**, not blog posts: open with a concrete problem then the runnable solution path, use real working code (no unlabelled pseudocode), include >=1 interactive element, cite every claim to a primary source, close with "try it yourself" / "next steps", ASCII punctuation only, English default. Full voice + structure template + Definition of Done: `docs/recipe-authoring.md`. (`CA` describes interactivity in prose + a handoff brief; `IE` implements it -- do not blur the boundary.)
+Recipes are **interactive teaching artifacts**, not blog posts. Open with a concrete problem and runnable solution path. Use working code (label pseudocode), include >=1 interactive element, cite every claim to a primary source and close with "try it yourself" / "next steps". English default, ASCII punctuation only. Voice, template and Definition of Done: `docs/recipe-authoring.md`.
+
+`CA` describes each interaction in prose and leaves an HTML-comment brief at the insertion point naming the host selector, config and data source. Only `IE` implements interactive JS. `SB` wires the module into page glue.
 
 ## 10. Mandatory cross-link rule
 
@@ -124,7 +128,7 @@ Hard rule from `ECOSYSTEM-PLAN.md` (coordination repo): **every `README`, every 
 - https://brewpage.app
 - https://github.com/kochetkov-ma/brewpage-openapi
 
-A page missing either link is not done.
+Inline shared header/footer partials in each page. `shared/components/` is excluded from publication. Verify both links on every staged page with JavaScript disabled. A page missing either link is not done.
 
 After every finished large task run `/memory-sync`.
 

@@ -10,7 +10,7 @@ Pin verified, exact versions in EVERY artifact. Never use floating or unverified
 
 ## Stack note -- where pins actually live
 
-Static HTML + minimal vanilla JavaScript (ES modules) + hand-written CSS (`base.css`, theme and section styles). No framework, bundler or build step. Third-party CDN URLs are the main pin surface. The [publish pipeline](../../docs/cookbook-architecture.md) stamps the version, stamps URLs for updates and stages a filtered ZIP for each BrewPage multi-file site.
+Static HTML + minimal vanilla JavaScript (ES modules) + hand-written CSS (`base.css`, theme and section styles). No framework, bundler or build step. Third-party CDN URLs are the main pin surface. Never hand-edit the cookbook's `package.json` version. The [publish pipeline](../../docs/cookbook-architecture.md) stamps it from the `vX.Y.Z` tag in CI without committing it back, stamps URLs for updates and stages a filtered ZIP for each BrewPage multi-file site.
 
 ## Pin in every artifact
 
