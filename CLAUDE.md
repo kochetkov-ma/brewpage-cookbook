@@ -40,7 +40,7 @@ Per-recipe editorial plans live as per-task design specs in `.claude/features/ta
 
 ## 4. Agent index
 
-Eight agents under `.claude/agents/`. All model `opus`. `TT` owns the board; `brewpage-platform-expert` is read-only (no Edit/Write); the other six own writes in their domain and delegate every board move to `TT`.
+The eight cookbook team agents in `.claude/agents/` use `opus`. `TT` owns the board. `brewpage-platform-expert` is read-only (no Edit/Write). The other six own writes in their domains and delegate every board move to `TT`.
 
 | Agent | Role | When to use |
 |-------|------|-------------|
@@ -105,6 +105,7 @@ Auto-loaded from `.claude/rules/`:
 
 | Rule | Covers |
 |------|--------|
+| `convention.md` | Project conventions |
 | `site-architecture.md` | shared-lib + theme-as-a-file model; base.css structure-vs-tokens, lib/page-glue JS contract, data contracts, no-JS + motion policy, folder layout, how-to playbook |
 | `versions.md` | pin-exact discipline (npm/CDN/Docker/GHA); registry-verify procedure |
 | `github-actions.md` | GHA workflow + custom-action discipline; `uses:` exact-pin + verified action pins, secret masking + `$GITHUB_OUTPUT`, least-privilege permissions + concurrency, node24 dist/-drift, tag-based unprefixed release + major-tag move, inputs/outputs three-file drift; brewpage-action canonical refs |
