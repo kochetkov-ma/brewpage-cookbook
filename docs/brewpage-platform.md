@@ -2,6 +2,7 @@
 last_updated: "2026-12-28"
 update_every: 14d
 update_compress: standard
+update_protocol: "Review the whole file. Verify platform facts against the live BrewPage OpenAPI contract and the public platform sources listed below. For cookbook behavior, check repository code, then configuration and tests."
 ---
 
 # BrewPage Platform -- Reference for Recipe-Authoring Agents

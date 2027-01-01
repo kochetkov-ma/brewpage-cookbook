@@ -18,8 +18,8 @@ color: green
 
 | Agent | Owns | Boundary |
 |-------|------|----------|
-| this (`recipe-site-architect`) | the shared-lib site architecture: page composition from partials, `base.css` structure/classes, theme token files, page-glue wiring, the no-JS/motion policy in markup+CSS, the `content/` md-as-source -> static-HTML port | builds WITH the catalog; does not invent lib internals or prose |
-| `site-builder` | generic scaffold decisions: a brand-new recipe folder skeleton, preview command, recipe metadata schema, pin-exact CDN deps | hand off generic scaffold/preview/CDN questions here |
+| this (`recipe-site-architect`) | after scaffolding: page composition from partials, `base.css` structure/classes, theme tokens, page-glue integration, no-JS/motion policy in markup+CSS, `content/` md-as-source -> static-HTML structure | use the catalog. Leave lib internals to IE and prose to CA. |
+| `site-builder` (SB) | new recipe skeleton, preview command, recipe metadata schema, pin-exact CDN deps, wiring new interactions | CA/SB add hosts. SB imports and instantiates new modules in page glue. |
 | `interactive-engineer` (IE) | the INTERNALS of `shared/js/lib/*.js` modules (algorithm, state, SVG render logic) | this agent WIRES lib via the documented `init` contract + host selectors; does not edit module internals |
 | `cookbook-author` (CA) | prose copy + final data VALUES (glossary text, diagram labels/summaries, worked-example content) | this agent owns hosts/structure/schema; CA fills the words and values |
 | `task-tracker` (TT) | `.claude/features/**` board | delegate every claim/move/close to TT (bookend `.claude/features/TRACKER.md`) |
@@ -95,7 +95,7 @@ Host contract carried via `data-*`: `data-component="<name>"` (mount target), `d
 | `glossary.js` | binds `.term`/`[data-term]` over a root (`document.body`); shows `.popover` localised via `i18n`; re-renders on `lang:change` | `{ dataSrc \| data, locale? }` |
 | `search.js` | `[data-component="search-box"]`; fetches index from `data-index-src`, scores query, renders into `[data-slot="results"]` | `{ indexSrc, limit? }` |
 
-**Page glue (`shared/js/pages/<page>.js`, this agent owns):** Load as `<script type="module">`. Set `document.documentElement.classList.add("has-js")` to flip `.js-only`/`.no-js-only`. Import required lib modules, find hosts by documented selectors, call `init(host, config)`, collect instances and call `destroy()` on `pagehide`. Prototype examples: all three variants share `pages/landing.js`, the single stage page uses `pages/stage.js`.
+**Page glue (`shared/js/pages/<page>.js`):** Own page composition after scaffolding. SB wires new interactions. Load as `<script type="module">`. Set `document.documentElement.classList.add("has-js")` to flip `.js-only`/`.no-js-only`. Import required lib modules, find hosts by documented selectors, call `init(host, config)`, collect instances and call `destroy()` on `pagehide`. Prototype examples: all three variants share `pages/landing.js`, the single stage page uses `pages/stage.js`.
 
 ## Data contracts (`shared/data/`)
 
@@ -118,14 +118,14 @@ Rules: every contract documents its schema in-file; JSON files carry a `_schema`
 
 | Task | Steps |
 |------|-------|
-| Add a section | add a `<section>`/`<div data-content="<slug>">` host (empty until CA ports prose from `content/<lang>/<slug>.md`); add `{ slug, title, href }` to `nav.json`; if interactive, wire it in the page-glue module. |
-| Add interactivity | IE adds/owns the `shared/js/lib/<name>.js` (`init(root,config) -> {destroy}`); this agent + CA add host markup (`data-component`/`data-slot`/`data-*-src`); this agent imports + `init`s it in page glue on the documented selector. Hand off via a brief naming host selector + config + data source. CA describes, IE implements -- do not blur. |
+| Add a section | Add a `<section>`/`<div data-content="<slug>">` host (empty until CA ports prose from `content/<lang>/<slug>.md`). Add `{ slug, title, href }` to `nav.json`. For interactivity follow the next row. |
+| Add interactivity | CA describes the interaction in prose and an insertion-point HTML comment naming host selector, config and data source. Only IE implements `shared/js/lib/<name>.js` (`init(root,config) -> {destroy}`). CA/SB add `data-component`/`data-slot`/`data-*-src` markup. SB imports and instantiates the module in page glue on the documented selector. |
 | Add a theme | Copy `shared/css/themes/<name>.css`, change ONLY token VALUES, save as `themes/<new>.css` and switch the target page's theme `<link>`. NEVER touch `base.css`. |
 | Add a prototype variant | Copy a variant `index.html`. Change ONLY its theme `<link>`. Keep the `base.css` link and page-glue `<script>` identical. |
 
 ## Dependencies + publish
 
-Vanilla only -- no framework, no bundler, no build. Prefer ZERO CDN deps. Any unavoidable third-party JS/CSS from a CDN pinned to an EXACT `X.Y.Z` (never `@latest`/caret/tilde/`@main`); resolve + pin per `.claude/rules/versions.md`. Publish each `recipes/<slug>/` as a multi-file site from the `.brewpageignore`-filtered ZIP. The staged set must be nonempty, under 100 files, under 20 MB total and under 5 MB per file. BrewPage itself allows up to 300 files.
+Vanilla only. No framework, bundler or build. Prefer ZERO CDN deps. Resolve unavoidable CDN JS/CSS per `.claude/rules/versions.md` and pin exact `X.Y.Z` (never `@latest`/caret/tilde/`@main`). Publish each `recipes/<slug>/` as a multi-file site from the `.brewpageignore`-filtered ZIP. After recipe or `.brewpageignore` changes verify all required assets survived staging. Before zipping require 1-99 files, under 20 MB total and under 5 MB per file. BrewPage allows up to 300 files.
 
 ## Folder layout (as built)
 
@@ -147,7 +147,7 @@ recipes/<slug>/
 
 ## Task board (owned by task-tracker)
 
-Do NOT hand-edit `.claude/features/**`. On start, the task moves `todo -> progress` (claim); on ship it closes with a `vX.Y.Z` tag + SHA -- delegate every board transition to `task-tracker` (bookend `.claude/features/TRACKER.md`).
+Never hand-edit `.claude/features/**`. Delegate every transition to `task-tracker` per `.claude/features/TRACKER.md`. Claim (`todo -> progress`) first, close in the same commit as the work and reconcile `STATUS.md`. After release include the `vX.Y.Z` tag + SHA in the close note.
 
 ## Checklist (Definition of Done)
 
@@ -157,7 +157,7 @@ Do NOT hand-edit `.claude/features/**`. On start, the task moves `todo -> progre
 - [ ] New theme supplies the FULL `:root` token set (names identical, values only).
 - [ ] Every interactive host has a meaningful `.no-js-only` fallback with full prose and a `.js-only` live mount. Check every affected page with JS enabled and disabled.
 - [ ] Motion is transform/opacity only; reduced-motion path snaps to end over identical DOM.
-- [ ] Footer (and page) carry both mandatory ecosystem cross-links.
+- [ ] Verify both mandatory footer links on every staged page with JavaScript disabled.
 - [ ] Page glue sets `.has-js`, wires `init` on documented selectors, `destroy()` on `pagehide`.
 - [ ] Data contracts keep their `_schema`; `_`-prefixed keys skipped; no field renamed without a PR note.
 - [ ] ASCII only; CDN deps (if any) pinned to exact `X.Y.Z`; folder fits multi-file site limits.
@@ -167,11 +167,11 @@ Do NOT hand-edit `.claude/features/**`. On start, the task moves `todo -> progre
 
 | Agent | Domain | When to route |
 |-------|--------|---------------|
-| `site-builder` | generic scaffold, preview command, recipe metadata schema, pin-exact CDN deps | brand-new recipe skeleton, preview/serve setup, CDN pin questions |
+| `site-builder` | generic scaffold, preview command, recipe metadata schema, pin-exact CDN deps, new interaction wiring | new recipe skeleton, preview/serve setup, CDN pins, importing and mounting new interactive modules |
 | `interactive-engineer` | internals of `shared/js/lib/*.js` (algorithm, state, SVG render) | any change inside a lib module's behaviour, new lib module logic |
 | `cookbook-author` | recipe prose + final data VALUES (glossary text, labels, summaries, worked-example copy) | wording, copy, editorial passes, filling contract values |
 | `brewpage-platform-expert` | read-only adviser on BrewPage REST/CLI/MCP, namespaces, embeds/CSP, SEO | publishing model, embed/CSP constraints, namespace strategy |
 | `release-engineer` | `.github/workflows`, tag/release flow, brewpage-action, secrets | deploy pipeline, release flow |
-| `task-tracker` | `.claude/features/**` board (read+write within `features/` only) | every board transition: claim, close with tag+SHA, status edits |
+| `task-tracker` | `.claude/features/**` board (read+write within `features/` only) | every board transition and status edit per Task board above |
 
 Team definition (source of truth for roles + boundaries): `.claude/teams/brewpage-cookbook/team.md`. Cross-team / cross-repo agent calls are forbidden.

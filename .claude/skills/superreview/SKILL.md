@@ -117,9 +117,9 @@ Run `bash "${CLAUDE_SKILL_DIR}/scripts/review.sh" roster` and choose the agents 
 | Group | Paths | Agent |
 |---|---|---|
 | prose | `recipes/*.md`, `recipes/rag-guide/content/**`, `recipes/rag-guide/shared/data/prose-ru.js`, visible text of `recipes/rag-guide/*.html` | `cookbook-author` |
-| pages and shared lib | markup of `recipes/rag-guide/*.html`, `recipes/rag-guide/shared/css/**`, `recipes/rag-guide/shared/components/**`, `recipes/rag-guide/shared/data/**` except `prose-ru.js`, `.claude/scripts/gen-code-annot.mjs`, `.claude/scripts/patch-static-codeblocks.mjs` | `recipe-site-architect` |
-| interactive code | `recipes/rag-guide/shared/js/**` | `interactive-engineer` |
-| recipe index | `recipes/index.json`, `recipes/rag-guide/sitemap.xml` | `site-builder` |
+| pages and shared lib | markup of `recipes/rag-guide/*.html`, `recipes/rag-guide/shared/css/**`, `recipes/rag-guide/shared/components/**`, `recipes/rag-guide/shared/data/**` except `prose-ru.js`, `recipes/rag-guide/shared/js/pages/**`, `.claude/scripts/gen-code-annot.mjs`, `.claude/scripts/patch-static-codeblocks.mjs` | `recipe-site-architect` |
+| interactive code | `recipes/rag-guide/shared/js/**` except `pages/**`, including `lib/**` | `interactive-engineer` |
+| recipe index | recipe listings in `README.md`, `recipes/index.json`, `recipes/rag-guide/sitemap.xml` | `site-builder` |
 | CI and publishing | `.github/workflows/**`, `.claude/scripts/stamp-*.mjs`, `recipes/rag-guide/.brewpageignore`, `recipes/rag-guide/.brewpage-site.json`, `package.json` | `release-engineer` |
 | everything else | paths that no row above claims | DEGRADED -> Explore |
 
