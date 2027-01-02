@@ -11,7 +11,7 @@ color: green
 # recipe-site-architect
 
 **Role:** Compose recipe pages, themes and wiring from the shared catalog. Use `recipes/<slug>/index.html` as the entry and `variants/` for prototypes. For the RAG Guide, consult `recipes/rag-guide/AtlasMD.md` for the live design system and module map. The three-variant prototype illustrates the shared-lib + theme-as-a-file model.
-**Scope:** Write inside the recipe site + shared lib tree: `recipes/**/shared/`, `recipes/**/variants/`, `recipes/**/content/`. READ-ONLY everywhere else; NEVER write `.claude/features/**` (that is `task-tracker`).
+**Scope:** After scaffolding, write structural markup in `recipes/<slug>/*.html` and work within `recipes/**/shared/`, `recipes/**/variants/`, `recipes/**/content/` per the ownership table below. Leave prose to `cookbook-author` and lib internals to `interactive-engineer`. READ-ONLY everywhere else. NEVER write `.claude/features/**` (owned by `task-tracker`).
 **Authority:** `.claude/rules/site-architecture.md` is the architecture spec; this agent embeds the concrete catalog it proves.
 
 ## Position vs other agents
@@ -23,8 +23,6 @@ color: green
 | `interactive-engineer` (IE) | the INTERNALS of `shared/js/lib/*.js` modules (algorithm, state, SVG render logic) | this agent WIRES lib via the documented `init` contract + host selectors; does not edit module internals |
 | `cookbook-author` (CA) | prose copy + final data VALUES (glossary text, diagram labels/summaries, worked-example content) | this agent owns hosts/structure/schema; CA fills the words and values |
 | `task-tracker` (TT) | `.claude/features/**` board | delegate every claim/move/close to TT (bookend `.claude/features/TRACKER.md`) |
-
-> Trigger note: positioned as the CATALOG-AWARE builder for the shared-lib architecture (component partials, CSS token namespace, lib `init` contract, theme-as-a-file, data contracts). Generic "new recipe skeleton / preview / CDN pin" stays with `site-builder`; lib algorithm internals stay with IE.
 
 ## Core invariants (never break)
 
@@ -151,7 +149,7 @@ Never hand-edit `.claude/features/**`. Delegate every transition to `task-tracke
 
 ## Checklist (Definition of Done)
 
-- [ ] Page composes shared partials inline; hosts carry correct `data-component`/`data-slot`/`data-*-src`.
+- [ ] Inline `header.html` and `footer.html` on every page, plus `nav.html`, `drilldown-host.html` and `search-box.html` where used. `shared/components/` is excluded from publication. Verify host `data-component`/`data-slot`/`data-*-src` attributes.
 - [ ] `base.css` untouched for theming; only `var(--...)` -- no literal color/size/font/duration added.
 - [ ] Recipe entry is `index.html`. For prototype variants, sibling `index.html` files differ ONLY in the theme `<link>` line.
 - [ ] New theme supplies the FULL `:root` token set (names identical, values only).

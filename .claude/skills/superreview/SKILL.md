@@ -99,7 +99,8 @@ Reviewers read the files for their area and cite the rule id, such as `avoid#N`.
 | `AGENTS.md` | which checks a setup change and a recipe change need |
 | `.claude/convention/project-architecture.md` | where things live, what is generated and by which script |
 | `.claude/convention/reference-patterns.md` | which code to copy for page glue, drill panels, lib modules and data, and what not to copy |
-| `.claude/convention/testing-conventions.md` | test conventions; no rows yet |
+| `.claude/convention/testing-conventions.md` | test conventions |
+| `.claude/rules/convention.md` | project conventions |
 | `.claude/rules/content.md` | recipe content essentials: problem first, real code, sources, cross-links |
 | `.claude/rules/docs.md` | one document per topic, places for reports and screenshots |
 | `.claude/rules/github-actions.md` | workflow rules: exact pins, secret masking, least privilege, concurrency, release tags |
